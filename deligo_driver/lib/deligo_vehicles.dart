@@ -43,6 +43,12 @@ String vehicleGroup(int l,String group)=>switch(group) {
 };
 const vehicleGroups=['two','passenger','cargo','water'];
 
+String vehicleBackendMessage(int language,String? code)=>switch(code){
+  'PGRST202'||'42883'=>vehicleText(language,'خدمة اعتماد المركبات غير متوفرة في قاعدة البيانات. تواصل مع الإدارة.','Fonction véhicule absente. Contactez le gestionnaire.','Vehicle approval function is missing. Contact the administrator.'),
+  '42501'||'PGRST301'=>vehicleText(language,'الحساب لا يملك صلاحية اعتماد المركبة.','Compte non autorisé pour cette opération.','Account is not authorized for vehicle approval.'),
+  _=>vehicleText(language,'تعذر تأكيد طلب المركبة. حدّث الحالة وتحقق من الاتصال.','Demande non confirmée. Actualisez et vérifiez la connexion.','Vehicle request unconfirmed. Refresh and check your connection.'),
+};
+
 /// No default selection: a driver's vehicle must be explicitly chosen.
 class DeligoVehiclePicker extends StatelessWidget {
   const DeligoVehiclePicker({super.key,required this.language,required this.value,required this.onChanged});
@@ -57,6 +63,7 @@ class DeligoVehiclePicker extends StatelessWidget {
         icon:const Icon(Icons.directions_car_outlined),
         label:Text(value==null?vehicleText(language,'اختر وسيلة النقل','Choisir le véhicule','Choose your vehicle'):vehicleName(language,value)),
         onPressed:onChanged==null?null:()async{
+          FocusManager.instance.primaryFocus?.unfocus();
           final result=await showModalBottomSheet<String>(
             context:context,isScrollControlled:true,useSafeArea:true,showDragHandle:true,
             builder:(sheet)=>Directionality(textDirection:language==0?TextDirection.rtl:TextDirection.ltr,
@@ -68,7 +75,7 @@ class DeligoVehiclePicker extends StatelessWidget {
                     Text(vehicleGroup(language,group),style:Theme.of(sheet).textTheme.titleMedium),
                     const SizedBox(height:6),
                     for(final vehicle in deligoVehicles.where((v)=>v.group==group))
-                      Card(child:ListTile(minTileHeight:56,leading:Icon(vehicle.icon),
+                      Card(child:ListTile(key:ValueKey('vehicle-option-${vehicle.code}'),minTileHeight:56,leading:Icon(vehicle.icon),
                         title:Text(vehicle.name(language)),selected:value==vehicle.code,
                         trailing:Icon(value==vehicle.code?Icons.check_circle:Icons.circle_outlined),
                         onTap:()=>Navigator.pop(sheet,vehicle.code))),

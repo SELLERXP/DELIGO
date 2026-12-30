@@ -97,6 +97,9 @@ class _DriverApplicationPanelState extends State<DriverApplicationPanel> with Wi
     'requested'||'already_requested'=>t('تم حفظ طلب الاعتماد.','Demande enregistrée.','Application saved.'),
     'submitted'=>t('تم إرسال الطلب للمراجعة.','Demande envoyée pour examen.','Submitted for review.'),
     'missing_documents'=>t('يجب رفع النماذج الثلاثة أولًا.','Téléversez les trois modèles.','Upload all three samples first.'),
+    'not_confirmed'=>t('أكد بريدك الإلكتروني أولًا.','Confirmez votre e-mail.','Confirm your email first.'),
+    'invalid_values'=>t('نوع المركبة أو الاسم غير مقبول. اختر نوعًا صحيحًا.','Véhicule ou nom invalide.','Invalid vehicle type or name.'),
+    'stage_changed'=>t('تغيرت مرحلة الطلب أو سبق حفظ المركبة. حدّث الحالة.','Étape modifiée ou véhicule déjà enregistré. Actualisez.','Application changed or vehicle already saved. Refresh.'),
     'role_conflict'=>t('استخدم حساب سائق مستقلًا.','Utilisez un compte distinct.','Use a separate driver account.'),
     _=>t('لم يؤكد الخادم العملية. تحقق من الحالة.','Opération non confirmée. Vérifiez le statut.','Not confirmed. Check status.'),
   };
@@ -115,6 +118,8 @@ class _DriverApplicationPanelState extends State<DriverApplicationPanel> with Wi
         await _client.rpc('deligo_driver_request_application_vehicle',params:{'p_name':name,'p_vehicle':_vehicle}).timeout(const Duration(seconds:15));
       if(data is! String)throw const FormatException('Invalid response');
       if(mounted)setState(()=>_notice=_result(data));
+     }on PostgrestException catch(error){
+      if(mounted)setState(()=>_notice=vehicleBackendMessage(widget.language,error.code));
     }catch(_){if(mounted)setState(()=>_notice=_result('unknown'));}
     finally{if(mounted)setState(()=>_busy=false);}
     if(mounted)await _load();

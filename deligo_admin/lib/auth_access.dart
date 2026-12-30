@@ -46,7 +46,9 @@ class _DeligoAccessPageState extends State<DeligoAccessPage>{
  Map<String,dynamic> _flags={};String _mode='login',_pending='',_message='',_pendingEmail='';
  bool _busy=false,_hidden=true;DateTime? _nextSend;
  String tr(String a,String f,String e)=>releaseText(widget.language,a,f,e);
- bool get _googleSupported=>kIsWeb||defaultTargetPlatform==TargetPlatform.android||defaultTargetPlatform==TargetPlatform.iOS;
+ // The independent Partner mobile app uses email/password and email codes until
+ // its OAuth redirect URL is explicitly enabled on the authentication server.
+ bool get _googleSupported=>kIsWeb||(widget.role!='partner'&&(defaultTargetPlatform==TargetPlatform.android||defaultTargetPlatform==TargetPlatform.iOS));
  @override void initState(){super.initState();_load();}
  Future<void> _load()async{try{final r=releaseMap(await releaseRpc('deligo_release_public'));if(mounted)setState(()=>_flags=r);}catch(_){}}
  @override void dispose(){_email.dispose();_password.dispose();_otp.dispose();super.dispose();}

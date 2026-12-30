@@ -77,6 +77,12 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
     }catch(_){if(mounted)setState(()=>_favoriteMessage=t('تعذر تأكيد حفظ المفضلة. حدّث الصفحة.','Enregistrement incertain. Actualisez.','Favorite save unconfirmed. Refresh.'));}
     finally{if(mounted)setState(()=>_favoriteBusy=null);}
   }
+  Future<void> _openCheckout(Map<String,dynamic> restaurant,{Map<String,int> initialQty=const {}}) async {
+    if(_busy)return;
+    await Navigator.of(context).push(MaterialPageRoute(builder:(_)=>FoodCheckout(
+      language:widget.language,restaurant:restaurant,ordering:_canOrder(restaurant),initialQty:initialQty)));
+    if(mounted)await _load();
+  }
   void _orders()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>FoodOrdersPage(language:widget.language,role:'rider',onReorder:_openFoodReorder)));
   @override Widget build(BuildContext context)=>Directionality(textDirection:widget.language==0?TextDirection.rtl:TextDirection.ltr,child:Scaffold(
     appBar:AppBar(title:Text(t('الوجبات','Repas','Food'),style:const TextStyle(fontWeight:FontWeight.w800)),actions:[IconButton(onPressed:_orders,tooltip:t('طلباتي','Mes commandes','My orders'),icon:const Icon(Icons.receipt_long_outlined)),IconButton(onPressed:_busy?null:_load,icon:const Icon(Icons.refresh))]),
@@ -118,7 +124,7 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
         if(!_busy&&_partners.isNotEmpty&&_visible.isEmpty)Text(t('لا توجد نتائج مطابقة.','Aucun résultat.','No matching results.')),
         for(final restaurant in _visible)Card(child:InkWell(
           borderRadius:BorderRadius.circular(12),
-          onTap:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>FoodCheckout(language:widget.language,restaurant:restaurant,ordering:_canOrder(restaurant)))),
+          onTap:()=>_openCheckout(restaurant),
           child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[
             FoodPhoto(target:restaurant['id'],version:restaurant['photo_version'],width:104,height:90,icon:Icons.storefront_outlined),
             const SizedBox(width:12),
@@ -154,10 +160,8 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
             ].take(12);
             return Wrap(spacing:10,runSpacing:10,children:[
               for(final offer in offers)SizedBox(width:width,child:Card(margin:EdgeInsets.zero,clipBehavior:Clip.antiAlias,
-                child:InkWell(onTap:()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>FoodCheckout(
-                  language:widget.language,restaurant:offer.restaurant,ordering:_canOrder(offer.restaurant),
-                  initialQty:_canOrder(offer.restaurant)?{offer.item['id'].toString():1}:const {},
-                ))),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                child:InkWell(onTap:()=>_openCheckout(offer.restaurant,
+                  initialQty:_canOrder(offer.restaurant)?{offer.item['id'].toString():1}:const {}),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
                   FoodPhoto(target:offer.item['id'],version:offer.item['photo_version'],width:width,height:112),
                   Padding(padding:const EdgeInsets.all(10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                     Text(offer.item['name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w800)),
@@ -183,7 +187,7 @@ Future<void> _openFoodReorder(BuildContext context,Map<String,dynamic> previous,
     if(data['enabled']==true&&data['ordering_enabled']==true){
       for(final p in foodList(data['partners'])){if(p['id']==previous['partner_id'])restaurant=p;}
     }
-    if(restaurant==null||restaurant['hours_open']==false){
+    if(restaurant==null||!foodStoreIsOpen(restaurant)||foodRestaurantPoint(restaurant)==null){
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content:Text(t('المطعم غير متاح للطلبات الآن.','Restaurant indisponible.','Restaurant is not available for orders.'))));
       return;
     }
@@ -288,9 +292,13 @@ class _FoodCheckoutState extends State<FoodCheckout>{
     setState((){if(quantity==0){_qty.remove(id);_selectedExtras.remove(id);}else{_qty[id]=quantity;}_resetQuote();});
   }
   void _pick(LatLng point,{String? label,bool move=false}){
-    if(!_editable||!PlaceResult.validPoint(point))return;
-    if(_store==point){
-      setState(()=>_message=t('اختر مكان تسليم مختلفًا عن المطعم.','Choisissez un point différent du restaurant.','Choose a delivery point different from the restaurant.'));
+    if(!_editable)return;
+    if(!PlaceResult.validPoint(point)){
+      setState(()=>_message=t('اختر موقعًا داخل نطاق الجزائر التجريبي.','Choisissez un point dans la zone test en Algérie.','Choose a point within the Algerian test zone.'));
+      return;
+    }
+    if(_store!=null&&const Distance().as(LengthUnit.Meter,_store!,point)<20){
+      setState(()=>_message=t('اختر موقع تسليم يبعد 20 مترًا على الأقل عن المطعم.','Choisissez un point à au moins 20 m du restaurant.','Choose a delivery point at least 20 m from the restaurant.'));
       return;
     }
     setState((){_destination=point;_address=label;_resetQuote();});
@@ -330,7 +338,7 @@ class _FoodCheckoutState extends State<FoodCheckout>{
     setState((){_busy=true;_message=null;});
     try{
       final client=Supabase.instance.client;
-      final session=client.auth.currentSession;if(session==null)throw StateError('Sign in');
+      final session=client.auth.currentSession;if(session==null){setState(()=>_message=foodResult(widget.language,'sign_in_required'));return;}
       final response=await client.functions.invoke('smooth-service',headers:{'Authorization':'Bearer ${session.accessToken}'},body:{
         'action':'food_quote','partner_id':widget.restaurant['id'],'client_request_id':_clientId,
         'destination_lat':destination.latitude,'destination_lon':destination.longitude,
@@ -339,7 +347,7 @@ class _FoodCheckoutState extends State<FoodCheckout>{
       final result=foodMap(response.data);
       if(!mounted)return;
       if(result['result']!='ok'){
-        setState(()=>_message=foodResult(widget.language,result['result']));return;
+        setState(()=>_message=foodResult(widget.language,result['result']??result['error']));return;
       }
       final order=foodMap(result['order']);
       if(order['status']!='quoted'){
@@ -347,6 +355,8 @@ class _FoodCheckoutState extends State<FoodCheckout>{
       }
       setState(()=>_quote=order);
       _couponCode.text=order['coupon_code']?.toString()??'';
+    }on FunctionException catch(error){
+      if(mounted)setState(()=>_message=foodResult(widget.language,foodQuoteFailureCode(error.details,error.status)));
     }catch(_){if(mounted)setState(()=>_message=t('تعذر الحصول على السعر. أعد المحاولة.','Devis indisponible. Réessayez.','Quote unavailable. Try again.'));}
     finally{if(mounted)setState(()=>_busy=false);}
   }
@@ -454,7 +464,11 @@ class _FoodCheckoutState extends State<FoodCheckout>{
           if(_orderAllowed)OutlinedButton.icon(
             key:const ValueKey('food-map-center-action'),
             onPressed:_editable?(){
-              if(_ready)_pick(_controller.camera.center,label:t('مركز الخريطة','Centre de la carte','Map center'));
+              if(_ready&&_mapHost.currentContext!=null){
+                _pick(_controller.camera.center,label:t('مركز الخريطة','Centre de la carte','Map center'));
+              }else{
+                setState(()=>_message=t('انتظر تحميل الخريطة ثم حاول مجددًا.','Attendez le chargement de la carte.','Wait for the map to load, then try again.'));
+              }
             }:null,icon:const Icon(Icons.add_location_alt_outlined),
             label:Text(t('استخدم مركز الخريطة بعد تحريكها','Utiliser le centre après déplacement','Use map center after moving map'))),
           DeligoMapAttribution(language:widget.language,bright:_mapBright,diagnostic:_mapDiagnostic,

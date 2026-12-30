@@ -4,11 +4,18 @@ Development source: Rider, Driver, Admin and Partner Flutter applications for Al
 
 Baseline: Step 46 source export plus Step 47 fixes and the confirmed AGP 9.3.3 update. The user-reported Step 47 Dart checks (pub/analyze/test) passed on Windows. Android Release builds have not yet been confirmed after AGP 9.3.3.
 
+## Step 48 (independent Partner Android)
+- Android application ID: `dz.deligo.deligo_partner`. Uses the same restaurant account, role gate and shared Partner workspace as the web portal. No Firebase client file required.
+- Build an ARM64 test-signed APK from `deligo_partner` with `flutter build apk --release --target-platform android-arm64 --split-per-abi --dart-define-from-file=PATH`.
+- Alternatively use the manual Actions input `build_partner_android` with only the public config secret. Disable other build inputs if unnecessary.
+- Email/password and enabled email-code flows are supported; Google sign-in is hidden for Partner mobile until its OAuth redirect is configured. Foreground order alerts only. Not approved for production; test on Android first.
+- Vehicle selection and food checkout feedback now identify specific server failures; the food catalog reloads after returning from checkout. No database permissions or records changed.
+
 ## Projects
 - `deligo_rider` – customer
 - `deligo_driver` – driver
 - `deligo_admin` – management
-- `deligo_partner` – independent restaurant portal, sharing admin package components
+- `deligo_partner` – independent restaurant app (Android and web), sharing admin package components
 
 ## Development
 Flutter 3.50.3 and JDK 17. Use each app's `flutter pub get`, `flutter analyze --no-fatal-infos`, and `flutter test`. Root GitHub Actions workflow supports manual checks and test builds. Standard Android Gradle wrapper scripts and SDK-compatible gradle.properties were restored because the Windows source export omitted them. iOS project folders were not supplied and are not included.

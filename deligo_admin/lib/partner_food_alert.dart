@@ -62,7 +62,7 @@ class _PartnerFoodAlertState extends State<PartnerFoodAlert> with WidgetsBinding
     if(_failed)Text(t('تعذر تحديث التنبيهات. افتح الطلبات للتحقق.','Alertes indisponibles. Consultez les commandes.','Alerts unavailable. Check orders.')),
     FilledButton.icon(onPressed:_orders,icon:const Icon(Icons.receipt_long_outlined),label:Text(t('استقبال الطلبات','Commandes reçues','Incoming orders'))),
     SwitchListTile(contentPadding:EdgeInsets.zero,title:Text(t('صوت التنبيه داخل الصفحة','Son dans la page','In-page alert sound')),
-      subtitle:Text(t('يعمل أثناء فتح البوابة؛ الصوت يعتمد على المتصفح.','Portail ouvert uniquement ; son selon navigateur.','While portal is open; sound depends on browser.')),
+      subtitle:Text(t('يعمل أثناء فتح التطبيق أو البوابة فقط؛ لا ينبه في الخلفية.','Application ou portail ouvert uniquement, pas en arrière-plan.','Only while the app or portal is open; no background alert.')),
       value:_sound,onChanged:(v){setState(()=>_sound=v);if(v)unawaited(_play());}),
   ])));
 }

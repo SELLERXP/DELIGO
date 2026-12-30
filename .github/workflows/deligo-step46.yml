@@ -1,4 +1,4 @@
-name: Deligo Step 46 checks and test builds
+name: Deligo checks and test builds
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +9,10 @@ on:
       build_android:
         type: boolean
         description: Build test-signed ARM64 APKs
+        default: false
+      build_partner_android:
+        type: boolean
+        description: Build independent Partner Android test APK (no Firebase)
         default: false
 permissions:
   contents: read
@@ -51,7 +55,7 @@ jobs:
             (cd "$app"; flutter pub get; flutter analyze --no-fatal-infos; flutter test --reporter expanded)
           done
       - name: Prepare client-only configuration
-        if: inputs.build_web || inputs.build_android
+        if: inputs.build_web || inputs.build_android || inputs.build_partner_android
         env:
           PUBLIC_CONFIG: ${{ secrets.DELIGO_PUBLIC_CONFIG_JSON }}
         run: |
@@ -109,4 +113,15 @@ jobs:
         with:
           name: Deligo-ARM64-Test-APKs
           path: ${{ runner.temp }}/apks/
+          if-no-files-found: error
+
+      - name: Build independent Partner ARM64 test APK
+        if: inputs.build_partner_android
+        working-directory: deligo_partner
+        run: flutter build apk --release --target-platform android-arm64 --split-per-abi --no-pub --dart-define-from-file="$RUNNER_TEMP/deligo-public.json"
+      - uses: actions/upload-artifact@v4
+        if: inputs.build_partner_android
+        with:
+          name: Deligo-Partner-ARM64-Test-APK
+          path: deligo_partner/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           if-no-files-found: error

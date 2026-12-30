@@ -12,6 +12,14 @@ List<Map<String,dynamic>> foodList(Object? x){
   if(x is! List)throw const FormatException('Invalid list');
   return x.map(foodMap).toList();
 }
+// Edge Functions return a JSON error envelope for non-2xx responses. Never
+// display arbitrary server details (which may contain implementation data).
+String foodQuoteFailureCode(Object? details,int status){
+  final code=details is Map?details['error']:null;
+  const known={'invalid_cart','invalid_request','route_unavailable','food_schema_unavailable','database_error','server_not_configured','sign_in_required'};
+  if(code is String&&known.contains(code))return code;
+  return status==401?'sign_in_required':'unknown';
+}
 String foodResult(int l,Object? result)=>switch(result){
   'updated'=>foodText(l,'تم تأكيد العملية','Opération confirmée','Confirmed'),
   'no_change'=>foodText(l,'تم حفظ التقييم سابقًا','Note déjà enregistrée','Rating already saved'),
@@ -22,6 +30,12 @@ String foodResult(int l,Object? result)=>switch(result){
   'ordering_disabled'=>foodText(l,'الطلبات غير مفعّلة','Commandes désactivées','Ordering disabled'),
   'restaurant_closed'=>foodText(l,'المطعم غير متاح الآن','Restaurant indisponible','Restaurant unavailable'),
   'too_far'=>foodText(l,'عنوانك خارج نطاق التوصيل','Adresse hors zone','Destination outside delivery zone'),
+  'route_unavailable'=>foodText(l,'تعذر إيجاد طريق للتوصيل. تحقق من موقع المطعم ومكان التسليم على طريق فعلي.','Itinéraire indisponible. Vérifiez les deux positions sur une voie accessible.','Delivery route unavailable. Check that both locations are near an accessible road.'),
+  'food_schema_unavailable'||'database_error'=>foodText(l,'خدمة الطلبات غير متاحة من قاعدة البيانات. تواصل مع الإدارة.','Service de commande indisponible. Contactez le gestionnaire.','Order backend unavailable. Contact the administrator.'),
+  'server_not_configured'=>foodText(l,'إعدادات خدمة حساب التوصيل غير مكتملة. تواصل مع الإدارة.','Service de calcul de livraison non configuré.','Delivery pricing service is not configured.'),
+  'sign_in_required'=>foodText(l,'سجل الدخول بحساب مؤكد لطلب الوجبات.','Connectez-vous avec un compte confirmé.','Sign in with a confirmed account to order.'),
+  'invalid_cart'||'invalid_request'=>foodText(l,'السلة غير صالحة. راجع الكميات والوجبات المتاحة.','Panier invalide. Vérifiez quantités et disponibilité.','Invalid cart. Check quantities and meal availability.'),
+  'not_allowed'=>foodText(l,'الحساب غير مخول للطلب. تحقق من تسجيل دخولك واعتمادك.','Compte non autorisé à commander.','Account is not authorized to order.'),
   'invalid_destination'=>foodText(l,'حدد مكان تسليم مختلفًا','Choisissez une autre destination','Choose a different destination'),
   'version_changed'||'menu_changed'||'quote_expired'=>foodText(l,'تغيرت القائمة أو التعريفة أو انتهى العرض. اطلب سعرًا جديدًا.','Menu, tarif ou devis modifié/expiré. Demandez un nouveau devis.','Menu, tariff or quote changed/expired. Get a new quote.'),
   'limit_reached'=>foodText(l,'بلغت حد الطلبات التجريبية','Limite de test atteinte','Test limit reached'),
