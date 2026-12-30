@@ -1,0 +1,112 @@
+name: Deligo Step 46 checks and test builds
+on:
+  workflow_dispatch:
+    inputs:
+      build_web:
+        type: boolean
+        description: Build separate Admin and Partner web portals
+        default: true
+      build_android:
+        type: boolean
+        description: Build test-signed ARM64 APKs
+        default: false
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: actions/cache@v4
+        id: flutter
+        with:
+          path: ~/deligo-sdk/flutter
+          key: flutter-linux-3.50.3-${{ runner.arch }}
+      - name: Install verified Flutter SDK
+        if: steps.flutter.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$HOME/deligo-sdk"
+          curl --fail --location --retry 2 https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.3-stable.tar.xz -o "$RUNNER_TEMP/flutter.tar.xz"
+          echo "2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce  $RUNNER_TEMP/flutter.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/flutter.tar.xz" -C "$HOME/deligo-sdk"
+      - name: Configure SDK
+        run: |
+          echo "$HOME/deligo-sdk/flutter/bin" >> "$GITHUB_PATH"
+          git config --global --add safe.directory "$HOME/deligo-sdk/flutter"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-3.50.3-${{ hashFiles('**/pubspec.lock') }}
+      - name: Check all applications
+        run: |
+          set -euo pipefail
+          flutter --version
+          for app in deligo_admin deligo_partner deligo_rider deligo_driver; do
+            (cd "$app"; flutter pub get; flutter analyze --no-fatal-infos; flutter test --reporter expanded)
+          done
+      - name: Prepare client-only configuration
+        if: inputs.build_web || inputs.build_android
+        env:
+          PUBLIC_CONFIG: ${{ secrets.DELIGO_PUBLIC_CONFIG_JSON }}
+        run: |
+          python - <<'PY'
+          import json,os,pathlib
+          d=json.loads(os.environ['PUBLIC_CONFIG'])
+          assert d['SUPABASE_URL'].startswith('https://') and d['SUPABASE_PUBLISHABLE_KEY'].startswith('sb_publishable_')
+          out={k:d[k] for k in ['SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','GEOAPIFY_API_KEY'] if k in d}
+          pathlib.Path(os.environ['RUNNER_TEMP'],'deligo-public.json').write_text(json.dumps(out))
+          PY
+      - name: Build Admin and Partner
+        if: inputs.build_web
+        run: |
+          set -euo pipefail
+          for app in deligo_admin deligo_partner; do
+            (cd "$app"; flutter build web --release --no-web-resources-cdn --dart-define-from-file="$RUNNER_TEMP/deligo-public.json")
+          done
+      - uses: actions/upload-artifact@v4
+        if: inputs.build_web
+        with:
+          name: Deligo-Admin-Web
+          path: deligo_admin/build/web/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: inputs.build_web
+        with:
+          name: Deligo-Partner-Web
+          path: deligo_partner/build/web/
+          if-no-files-found: error
+      - name: Configure Firebase client files
+        if: inputs.build_android
+        env:
+          RIDER_JSON: ${{ secrets.DELIGO_RIDER_GOOGLE_SERVICES_JSON }}
+          DRIVER_JSON: ${{ secrets.DELIGO_DRIVER_GOOGLE_SERVICES_JSON }}
+        run: |
+          python - <<'PY'
+          import os,json,pathlib
+          for app,env,pkg in [('rider','RIDER_JSON','dz.deligo.deligo_rider'),('driver','DRIVER_JSON','com.deligo.deligo_driver')]:
+            d=json.loads(os.environ[env])
+            assert any(c.get('client_info',{}).get('android_client_info',{}).get('package_name')==pkg for c in d['client'])
+            assert 'private_key' not in d and d.get('type')!='service_account'
+            pathlib.Path('deligo_'+app,'android','app','google-services.json').write_text(json.dumps(d))
+          PY
+      - name: Build ARM64 test APKs
+        if: inputs.build_android
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/apks"
+          for app in deligo_rider deligo_driver; do
+            (cd "$app"; flutter build apk --release --target-platform android-arm64 --split-per-abi --no-pub --dart-define-from-file="$RUNNER_TEMP/deligo-public.json")
+            cp "$app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk" "$RUNNER_TEMP/apks/${app}_ARM64_TEST.apk"
+          done
+      - uses: actions/upload-artifact@v4
+        if: inputs.build_android
+        with:
+          name: Deligo-ARM64-Test-APKs
+          path: ${{ runner.temp }}/apks/
+          if-no-files-found: error

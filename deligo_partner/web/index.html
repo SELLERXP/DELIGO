@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Deligo Partner">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Deligo Partner">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Deligo Partner</title>
+  <style>
+    body { margin:0; background:#f1f6f5; font-family:system-ui,Arial,sans-serif; }
+    #deligo-start { position:fixed; inset:0; z-index:2147483647; display:grid; place-items:center; padding:24px; box-sizing:border-box; background:#f1f6f5; color:#17201e; text-align:center; }
+    #deligo-start section { width:min(100%,420px); box-sizing:border-box; padding:32px; background:white; border:1px solid #dfe8e2; border-radius:24px; box-shadow:0 12px 48px #16473814; }
+    #deligo-start .brand { color:#075443; font-size:30px; font-weight:800; letter-spacing:-1px; }
+    #deligo-start .bar { height:6px; background:#dbece7; border-radius:6px; overflow:hidden; margin:24px 0; }
+    #deligo-start .bar::before { content:""; display:block; width:42%; height:100%; border-radius:6px; background:#00ad83; animation:load 1.5s ease-in-out infinite alternate; }
+    #deligo-start button { border:0; border-radius:12px; background:#075443; color:white; font:inherit; font-weight:700; padding:12px 25px; cursor:pointer; }
+    #deligo-start [hidden] { display:none; }
+    @keyframes load { from { transform:translateX(140%); } to { transform:translateX(-5%); } }
+    @media(prefers-reduced-motion:reduce) { #deligo-start .bar::before { animation:none; } }
+  </style>
+</head>
+<body>
+  <main id="deligo-start" aria-live="polite">
+    <section>
+      <div class="brand" dir="ltr">Deligo Partner</div>
+      <div class="bar" id="deligo-progress" aria-hidden="true"></div>
+      <p id="deligo-status">جارٍ تحميل التطبيق...</p>
+      <p lang="fr" dir="ltr" id="deligo-hint">Chargement de l'application…</p>
+      <button id="deligo-retry" type="button" hidden>إعادة التحميل · Réessayer</button>
+    </section>
+  </main>
+  <noscript>يحتاج Deligo إلى JavaScript.</noscript>
+  <script src="deligo_start.js"></script>
+  <script src="flutter_bootstrap.js" async id="deligo-bootstrap"></script>
+</body>
+</html>
