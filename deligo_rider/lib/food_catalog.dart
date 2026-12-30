@@ -297,7 +297,7 @@ class _FoodCheckoutState extends State<FoodCheckout>{
       setState(()=>_message=t('اختر موقعًا داخل نطاق الجزائر التجريبي.','Choisissez un point dans la zone test en Algérie.','Choose a point within the Algerian test zone.'));
       return;
     }
-    if(_store!=null&&const Distance().as(LengthUnit.Meter,_store!,point)<20){
+    if(_store!=null&&const Distance().as(LengthUnit.Meter,_store,point)<20){
       setState(()=>_message=t('اختر موقع تسليم يبعد 20 مترًا على الأقل عن المطعم.','Choisissez un point à au moins 20 m du restaurant.','Choose a delivery point at least 20 m from the restaurant.'));
       return;
     }
