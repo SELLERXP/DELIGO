@@ -1,3 +1,4 @@
+import 'app_updates.dart';
 import 'package:flutter/material.dart';
 import 'release_common.dart';
 // DELIGO39: services managed under the dedicated admin section.
@@ -25,6 +26,7 @@ class _ReleaseSettingsPanelState extends State<ReleaseSettingsPanel>{
  }
  Widget _toggle(String key,String label)=>SwitchListTile(value:config[key]==true,onChanged:busy?null:(v)=>setState(()=>config[key]=v),title:Text(label));
  @override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+ DeligoUpdateButton(language:widget.language,role:'admin'),
  if(busy)const LinearProgressIndicator(),
  if(failed)...[Text(releaseError(widget.language,null)),OutlinedButton(onPressed:busy?null:_load,child:Text(tr('إعادة التحميل','Recharger','Reload')))],
  if(config['revision']!=null)...[

@@ -1,3 +1,4 @@
+import 'app_updates.dart';
 import 'dart:async';
 import 'parcel_weight.dart';
 import 'package:flutter/material.dart';
@@ -676,6 +677,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
             SupportCenterButton(language:_language),
           ],
           const Divider(),DeligoPhoneNotificationsTile(language:_language),
+          DeligoUpdateButton(language:_language,role:'driver'),
           DeligoLanguageTile(language:_language,onChanged:(v)=>setState(()=>_language=v)),
           DeligoMenuItem(icon:Icons.logout_rounded,title:tr('خروج','Déconnexion','Sign out'),onTap:_busy?null:(){Navigator.of(drawerContext).pop();_signOut();}),
         ])),

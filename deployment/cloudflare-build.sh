@@ -50,6 +50,7 @@ test -s build/web/flutter_bootstrap.js
 cat > build/web/_headers <<'HEADERS'
 /*
   X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
 /index.html

@@ -1,3 +1,4 @@
+import 'app_updates.dart';
 import 'package:flutter/foundation.dart';
 import 'parcel_weight.dart';
 import 'food_catalog.dart';
@@ -793,6 +794,7 @@ class _DeligoHomeState extends State<DeligoHome> {
             AccountConnectionStatus(connected:t('profileConnected'),loading:t('profileLoading'),failed:t('profileFailed'),retry:t('retry')),
             SupportCenterButton(language:_language),
           ],
+          DeligoUpdateButton(language:_language,role:'rider'),
           DeligoLanguageTile(language:_language,onChanged:(v)=>setState(()=>_language=v)),
           if(widget.authenticated)DeligoMenuItem(icon:Icons.logout_rounded,title:t('logout'),onTap:_signingOut||_savingRide?null:(){Navigator.of(drawerContext).pop();_signOut();}),
         ])),
