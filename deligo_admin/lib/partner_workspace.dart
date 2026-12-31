@@ -98,6 +98,7 @@ class _DeligoPartnerWorkspaceState extends State<DeligoPartnerWorkspace> {
   Map<String,dynamic>? _partner; List<Map<String,dynamic>> _items=[];
   bool _busy=false,_failed=false,_loaded=false,_allowed=false;String? _message;
   int _tab=0;
+  bool _openedKitchen=false;
   final _scroll=ScrollController();
   final _menuSearch=TextEditingController();
   bool _stockOnly=false;
@@ -115,6 +116,8 @@ class _DeligoPartnerWorkspaceState extends State<DeligoPartnerWorkspace> {
       final items=allowed?_rows(data['items']):<Map<String,dynamic>>[];
       if(mounted)setState((){
         _allowed=allowed;_partner=partner;_items=items;_loaded=true;_failed=false;
+        // Open an approved restaurant straight on its orders, once.
+        if(!_openedKitchen&&partner?['status']=='approved'){_openedKitchen=true;_tab=2;}
       });
       // Photo metadata comes from the existing owner-authorized RPC. A photo network
       // failure must not block editing meals or changing the restaurant state.
@@ -312,7 +315,7 @@ class _DeligoPartnerWorkspaceState extends State<DeligoPartnerWorkspace> {
         onDestinationSelected:_selectTab,destinations:[for(final n in nav)NavigationDestination(icon:Icon(n.icon),label:n.label)]):null,
       body:SafeArea(child:Row(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         if(ready&&desktop)_sidebar(),
-        Expanded(child:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:1120),child:Scrollbar(
+        Expanded(child:Center(child:ConstrainedBox(constraints:BoxConstraints(maxWidth:_tab==2?1440:1120),child:Scrollbar(
           controller:_scroll,thumbVisibility:desktop,interactive:true,
           child:ListView(controller:_scroll,padding:const EdgeInsets.all(16),children:[
             if(_busy)const LinearProgressIndicator(),

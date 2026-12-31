@@ -9,7 +9,8 @@ const deligoPaper = Color(0xFFF5F7FA);
 const deligoLine = Color(0xFFD0D5DD);
 const deligoMuted = Color(0xFF475467);
 const deligoGold = Color(0xFFC8A96B);
-const deligoError = Color(0xFFDC3545);
+const deligoError = Color(0xFFB42318);
+const deligoApricot = Color(0xFFFFB454);
 
 /// Deligo's own D-road identity, bundled for offline use.
 class DeligoMark extends StatelessWidget {
@@ -58,7 +59,7 @@ ThemeData deligoTheme({bool driver=false,bool admin=false,Brightness brightness=
     appBarTheme:AppBarTheme(backgroundColor:surface,foregroundColor:ink,surfaceTintColor:Colors.transparent,
       elevation:0,scrolledUnderElevation:1,toolbarHeight:64),
     filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(
-      backgroundColor:deligoEmerald,foregroundColor:deligoMidnight,minimumSize:const Size(0,52),shape:shape,
+      backgroundColor:dark?deligoEmerald:deligoGreen,foregroundColor:dark?deligoMidnight:Colors.white,minimumSize:Size(0,driver?56:52),shape:shape,
       textStyle:const TextStyle(fontWeight:FontWeight.w700))),
     outlinedButtonTheme:OutlinedButtonThemeData(style:OutlinedButton.styleFrom(
       foregroundColor:ink,minimumSize:const Size(0,48),shape:shape,side:BorderSide(color:line),

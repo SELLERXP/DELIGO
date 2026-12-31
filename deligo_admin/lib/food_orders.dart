@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'kitchen_board.dart';
 
 String foodText(int l,String ar,String fr,String en)=>l==1?fr:l==2?en:ar;
 List<Map<String,dynamic>> foodOrderExtras(Map<String,dynamic> i)=>i['addons'] is List?foodList(i['addons']):[];
@@ -64,6 +65,8 @@ class _FoodOrdersPageState extends State<FoodOrdersPage> with WidgetsBindingObse
   Set<String> _seenSubmitted={};
   Timer? _timer;
   String? _message;
+  DateTime? _syncedAt;
+  bool get _partner=>widget.role=='partner';
   String t(String a,String f,String e)=>foodText(widget.language,a,f,e);
   @override void initState(){
     super.initState();WidgetsBinding.instance.addObserver(this);_load();_start();
@@ -86,14 +89,14 @@ class _FoodOrdersPageState extends State<FoodOrdersPage> with WidgetsBindingObse
       final rows=allowed?foodList(data['orders']):<Map<String,dynamic>>[];
       final submitted=rows.where((o)=>o['status']=='submitted').map((o)=>o['id'].toString()).toSet();
       final newIncoming=allowed&&_loaded&&widget.role=='partner'&&submitted.difference(_seenSubmitted).isNotEmpty;
-      setState((){_allowed=allowed;_orders=rows;_seenSubmitted=submitted;_failed=false;_loaded=true;});
+      setState((){_allowed=allowed;_orders=rows;_seenSubmitted=submitted;_failed=false;_loaded=true;_syncedAt=DateTime.now();});
       if(newIncoming&&ModalRoute.of(context)?.isCurrent==true)ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(content:Text(t('وصل طلب طعام جديد','Nouvelle commande repas','New food order'))));
-    }catch(_){if(mounted)setState((){_failed=true;_orders=[];_allowed=false;});}
+    }catch(_){if(mounted)setState((){_failed=true;if(!_partner){_orders=[];_allowed=false;}});}
     finally{if(mounted)setState(()=>_loading=false);}
   }
   Future<void> _advance(Map<String,dynamic> o,String target)async{
-    if(_mutating||_loading)return;
+    if(_mutating||_loading||_failed)return;
     setState(()=>_mutating=true);
     try{
       final result=await Supabase.instance.client.rpc('deligo_food_advance',params:{
@@ -105,16 +108,20 @@ class _FoodOrdersPageState extends State<FoodOrdersPage> with WidgetsBindingObse
     if(mounted)await _load();
   }
   Widget _action(Map<String,dynamic> o,String target,String label,{bool confirm=false})=>OutlinedButton(
-    onPressed:_loading||_mutating||!_allowed?null:()async{
-      if(confirm){
-        final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(label),actions:[
-          TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(t('رجوع','Retour','Back'))),
-          FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(t('تأكيد','Confirmer','Confirm'))),
-        ]));
-        if(!mounted||yes!=true)return;
-      }
-      await _advance(o,target);
-    },child:Text(label));
+    onPressed:_loading||_mutating||!_allowed||_failed?null:()=>_confirmAdvance(o,target,confirm,label),child:Text(label));
+  Future<void> _confirmAdvance(Map<String,dynamic> o,String target,bool confirm,String label)async{
+    if(confirm){
+      final yes=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:Text(label),actions:[
+        TextButton(onPressed:()=>Navigator.pop(c,false),child:Text(t('رجوع','Retour','Back'))),
+        FilledButton(onPressed:()=>Navigator.pop(c,true),child:Text(t('تأكيد','Confirmer','Confirm'))),
+      ]));
+      if(!mounted||yes!=true)return;
+    }
+    await _advance(o,target);
+  }
+  void _details(Map<String,dynamic> o)=>showModalBottomSheet<void>(context:context,isScrollControlled:true,showDragHandle:true,
+    builder:(_)=>Directionality(textDirection:widget.language==0?TextDirection.rtl:TextDirection.ltr,
+      child:SafeArea(child:SingleChildScrollView(padding:const EdgeInsets.all(16),child:_card(o,readOnly:true)))));
   Future<void> _rate(Map<String,dynamic> o)async{
     if(_loading||_mutating||widget.role!='rider')return;
     final draft=await showDialog<Map<String,dynamic>>(context:context,builder:(_)=>_FoodRatingDialog(language:widget.language));
@@ -158,12 +165,12 @@ class _FoodOrdersPageState extends State<FoodOrdersPage> with WidgetsBindingObse
         ": ${two(due.hour)}:${two(due.minute)} "+t('— قابل للتغيير','— indicatif','— estimate only')),
     ]);
   }
-  Widget _card(Map<String,dynamic> o){
+  Widget _card(Map<String,dynamic> o,{bool readOnly=false}){
     final items=foodList(o['items']);
     final status=o['status'];
     final id=o['id'].toString();
     return Card(key:ValueKey(id),child:ExpansionTile(
-      initiallyExpanded:status=='submitted'&&widget.role=='partner',
+      initiallyExpanded:readOnly,
       title:Text(o['store_name'].toString()),
       subtitle:Text('#${id.length>=8?id.substring(0,8):id} · ${foodStatus(widget.language,o)}'),
       trailing:Text("${o['total_dzd']} DZD",style:const TextStyle(fontWeight:FontWeight.w700)),
@@ -187,12 +194,12 @@ class _FoodOrdersPageState extends State<FoodOrdersPage> with WidgetsBindingObse
           Text(t('عمولة التوصيل المقدرة','Commission livraison estimée','Estimated delivery commission')+": ${o['delivery_commission_dzd']} DZD"),
           Text(t('حصة السائق المقدرة','Part chauffeur estimée','Estimated driver share')+": ${o['driver_net_dzd']} DZD"),
         ],
-        if(widget.role=='partner'&&status=='submitted')...[
+        if(!readOnly&&_partner&&status=='submitted')...[
           _action(o,'accepted',t('قبول الطلب','Accepter','Accept order')),
           _action(o,'rejected',t('رفض الطلب','Refuser','Decline'),confirm:true),
         ],
-        if(widget.role=='partner'&&status=='accepted')_action(o,'preparing',t('بدء التحضير','Préparer','Start preparing')),
-        if(widget.role=='partner'&&status=='preparing')_action(o,'ready',t('جاهز — استدعاء السائق','Prête — appeler chauffeur','Ready — request driver'),confirm:true),
+        if(!readOnly&&_partner&&status=='accepted')_action(o,'preparing',t('بدء التحضير','Préparer','Start preparing')),
+        if(!readOnly&&_partner&&status=='preparing')_action(o,'ready',t('جاهز — استدعاء السائق','Prête — appeler chauffeur','Ready — request driver'),confirm:true),
         if((widget.role=='rider'&&status=='submitted')||(widget.role=='admin'&&['submitted','accepted','preparing'].contains(status)))
           _action(o,'cancelled',t('إلغاء الطلب','Annuler','Cancel order'),confirm:true),
         if(widget.role=='rider'&&widget.onReorder!=null&&o['partner_id']!=null&&
@@ -212,10 +219,18 @@ class _FoodOrdersPageState extends State<FoodOrdersPage> with WidgetsBindingObse
       if(widget.role=='partner'&&_allowed)Text(t('طلبات بانتظار قبولك','Commandes à accepter','Orders awaiting acceptance')+": ${_seenSubmitted.length}",style:Theme.of(context).textTheme.titleMedium),
       if(_loading)const LinearProgressIndicator(),
       if(_message!=null)Padding(padding:const EdgeInsets.all(8),child:Text(_message!)),
-      if(_failed)Text(t('تعذر تحميل الطلبات.','Chargement impossible.','Could not load orders.')),
+      if(_failed)Text(t('تعذر تحميل الطلبات.','Chargement impossible.','Could not load orders.'),
+        style:TextStyle(color:Theme.of(context).colorScheme.error,fontWeight:FontWeight.w700)),
+      if(_failed&&_partner&&_syncedAt!=null)Text(t('بيانات قديمة، آخر مزامنة','Données anciennes, dernière synchro','Stale data, last sync')+
+        ' ${TimeOfDay.fromDateTime(_syncedAt!).format(context)}'),
       if(_loaded&&!_failed&&!_allowed)Text(t('الحساب غير مخول.','Compte non autorisé.','Account not authorized.')),
       if(_allowed&&_orders.isEmpty)Padding(padding:const EdgeInsets.all(16),child:Text(t('لا توجد طلبات بعد.','Aucune commande.','No orders yet.'))),
-      for(final o in _orders) _card(o),
+      if(_partner&&_allowed)...[
+        KitchenBoard(language:widget.language,orders:_orders,statusText:(o)=>foodStatus(widget.language,o),
+          onAdvance:_loading||_mutating||_failed?null:_confirmAdvance,onDetails:_details),
+        for(final o in _orders.where((o)=>!KitchenBoard.isActive(o))) _card(o),
+      ]else
+        for(final o in _orders) _card(o),
     ];
     if(widget.embedded)return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:children);
     return Directionality(textDirection:widget.language==0?TextDirection.rtl:TextDirection.ltr,child:Scaffold(
