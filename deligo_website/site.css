@@ -138,3 +138,13 @@ footer{background:var(--navy);color:#b6c9d2;padding:34px 0}
 @media(max-width:1040px){.nav-links{gap:10px;font-size:12px}.brand img{width:128px}nav{gap:12px}}
 @media(max-width:820px){html{scroll-padding-top:135px}nav{height:auto;min-height:72px;flex-wrap:wrap;padding:8px 0;row-gap:2px}.nav-links{display:flex;order:3;flex:0 0 100%;width:100%;overflow-x:auto;padding:4px 0;gap:18px;scrollbar-width:thin;font-size:13px}.nav-links a{flex-shrink:0}.languages{margin-inline-start:auto}.brand img{width:119px}.subhero{padding:34px 0}.resource-grid,.support-guide{grid-template-columns:1fr}.faq-wrap,.legal-wrap{width:calc(100% - 40px)}}
 @media(max-width:400px){.subhero h1{font-size:30px}.info-card{padding:19px}.faq-wrap,.legal-wrap{width:calc(100% - 28px)}}
+
+/* Emerald Motion — align website with the apps without replacing the brand assets. */
+:root{--navy:#0b1220;--mint:#00c896;--green:#007a5c;--ink:#101828;--pale:#f5f7fa;--line:#d0d5dd;--muted:#475467;--radius:16px}
+.subhero{background:var(--navy);color:#fff;border-bottom:0}.subhero p,.subhero .back-link{color:#c9d4e4}
+.subhero h1{color:#fff}.hero{background:linear-gradient(135deg,#eefcf7,#f5f7fa)}.primary{background:var(--mint);color:#0b1220}.primary:hover{background:#43e3b7}
+.area-state{display:inline-block;border-radius:99px;background:#e9edf3;color:#344054;padding:4px 12px;font-weight:700;font-size:13px;margin-bottom:12px}
+.area-state.available,.area-state.pilot{background:#c6f5e7;color:#00684f}.area-state.planned{background:#fff0d9;color:#884900}
+#coverage-search{width:100%;max-width:580px;display:block;border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0 20px;font:inherit}
+#coverage-list,#version-list{margin:14px 0 24px}.notice{margin:16px 0 24px}
+@media(max-width:1180px){nav{gap:12px}.nav-links{gap:14px;overflow-x:auto;white-space:nowrap}.nav-links a{flex-shrink:0}}

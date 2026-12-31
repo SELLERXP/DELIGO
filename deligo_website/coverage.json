@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "areas": [
+    {
+      "name": {
+        "ar": "بوقادير، الشلف",
+        "fr": "Boukadir, Chlef",
+        "en": "Boukadir, Chlef"
+      },
+      "status": "planned",
+      "note": {
+        "ar": "استُخدمت بوقادير في تجربة إعداد مطعم. لا يعني ذلك توفر سائق أو مطعم للطلب حالياً.",
+        "fr": "Boukadir a servi à tester la configuration d’un restaurant. Cela ne garantit pas la disponibilité actuelle des chauffeurs ou restaurants.",
+        "en": "Boukadir was used in a restaurant setup test. This does not guarantee that drivers or restaurants are available now."
+      }
+    }
+  ]
+}

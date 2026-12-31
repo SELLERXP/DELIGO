@@ -6,3 +6,6 @@
   Content-Security-Policy: default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'
 /downloads.json
   Cache-Control: no-store
+  Access-Control-Allow-Origin: *
+/coverage.json
+  Cache-Control: no-store
