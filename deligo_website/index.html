@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1926">
+<meta name="description" content="DELIGO — منصة جزائرية للتنقل وتوصيل الوجبات والطرود. جرّب تطبيق الزبون والسائق والمطعم من مكان واحد.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="assets/mark-emerald.png">
+<title>DELIGO | خدمات التنقل والتوصيل في الجزائر</title>
+<style>
+@font-face{font-family:Inter;src:url('assets/Inter-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url('assets/Inter-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:Noto;src:url('assets/NotoSansArabic-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Noto;src:url('assets/NotoSansArabic-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+:root{--ink:#101e2b;--muted:#536573;--green:#007d63;--mint:#30edb5;--navy:#0b1926;--line:#dde6e7;--paper:#fff;--pale:#f5f9f8;--radius:22px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+body{margin:0;color:var(--ink);font:400 16px/1.7 Inter,Arial,sans-serif;background:var(--paper)}
+html[lang=ar] body{font-family:Noto,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid #008d70;outline-offset:4px}
+.wrap{max-width:1200px;width:calc(100% - 64px);margin-inline:auto}
+header{background:#fff;position:sticky;top:0;z-index:10;border-bottom:1px solid #e8efed}
+nav{height:82px;display:flex;align-items:center;gap:26px;justify-content:space-between}
+.brand{display:flex;align-items:center;flex-shrink:0}
+.brand img{width:150px;height:auto;object-fit:contain}
+.nav-links{display:flex;align-items:center;gap:28px;font-weight:700;font-size:14px}
+.nav-links a:hover,.link:hover{color:var(--green)}
+.languages{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;direction:ltr;background:#f7faf9}
+.languages button{background:transparent;border:0;padding:5px 9px;min-height:35px;min-width:34px;border-radius:24px;cursor:pointer;color:#536573;font-size:12px;font-weight:700}
+.languages button[aria-pressed=true]{background:var(--navy);color:white}
+.skip{position:fixed;left:10px;top:-100px;background:white;padding:10px;z-index:50}
+.skip:focus{top:8px}
+.hero{background:linear-gradient(130deg,#e4fbf4,#eff8fa 54%,#f7faf9);padding:76px 0 70px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px}
+.kicker{color:var(--green);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:9px;letter-spacing:.02em;margin:0 0 12px}
+.kicker::before{content:"";width:9px;height:9px;border-radius:50%;background:#03ae88}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(36px,4.6vw,62px);font-weight:700;line-height:1.25;letter-spacing:-.045em;margin-bottom:20px}
+html[lang=ar] h1{letter-spacing:0;line-height:1.55}
+h1 .accent{color:var(--green);display:block}
+.hero p.description{max-width:540px;color:var(--muted);font-size:18px;line-height:1.9;margin-bottom:26px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:13px 23px;min-height:52px;border-radius:12px;font-weight:700;transition:transform .18s,background .18s;border:1px solid transparent;line-height:1.4}
+.button:hover{transform:translateY(-2px)}
+.primary{background:var(--mint);color:#092a22;box-shadow:0 8px 22px #1fbd8930}
+.primary:hover{background:#6bffd0}
+.secondary{background:#ffffffaa;border-color:#bfd6d2}
+.secondary:hover{background:#fff}
+.arrow{font-family:Arial,sans-serif;font-size:20px;line-height:1}
+[dir=rtl] .arrow{transform:rotate(180deg)}
+.hero .note{font-size:13px;color:var(--muted);margin-top:18px;margin-bottom:0}
+.visual{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px;border-radius:32px;background:#ffffff8c;border:1px solid #ffffff;box-shadow:0 20px 60px #133d3614;position:relative}
+.visual-card{background:#e4f3f0;border:1px solid #d7e8e4;border-radius:20px;padding:13px 13px 14px;min-width:0;overflow:hidden}
+.visual-card:nth-child(2){background:#f7eee1;border-color:#f0e3d0}
+.visual-card:nth-child(3){background:#f7f0e5;border-color:#f0e3d0}
+.visual-card:nth-child(4){background:#e9eff3;border-color:#e1e8ef}
+.visual-card img{width:100%;height:auto;aspect-ratio:1.65;object-fit:contain}
+.visual-card span{display:block;font-size:15px;font-weight:700;text-align:center;margin-top:2px}
+section.content{padding:76px 0}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:30px}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.35;letter-spacing:-.035em;margin-bottom:8px}
+html[lang=ar] h2{letter-spacing:0;line-height:1.6}
+.section-head p{color:var(--muted);margin-bottom:0;max-width:500px}
+.app-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.app-card{border:1px solid var(--line);background:white;border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;align-items:stretch}
+.app-card.customer{background:var(--navy);color:#fff;border-color:var(--navy)}
+.app-card .app-icon{width:56px;height:56px;object-fit:contain;border-radius:14px;background:#e1f6ef;padding:7px;margin-bottom:20px}
+.app-card.customer .app-icon{background:#163d3c}
+.app-card h3{font-size:22px;line-height:1.4;margin:0 0 8px}
+.app-card .app-name{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--green);margin-bottom:6px}
+.app-card.customer .app-name{color:#66efcb}
+.app-card p{font-size:15px;line-height:1.8;color:var(--muted);margin:0 0 24px;flex:1}
+.app-card.customer p{color:#c2d4db}
+.app-card .button{background:#edf6f2;color:#075e4c;font-size:14px}
+.app-card .button:hover{background:#d9f3e9}
+.app-card.customer .button{background:var(--mint);color:#092a22}
+#services{background:var(--pale)}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.service{background:white;border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.service h3{font-size:17px;line-height:1.5;margin:0 0 5px;display:flex;align-items:center;gap:9px}
+.service h3::before{content:"";width:8px;height:8px;border-radius:3px;background:#0cc496;flex-shrink:0}
+.service p{font-size:14px;color:var(--muted);margin-bottom:0}
+.join{background:#102533;color:white;padding:42px 46px;border-radius:26px;display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center}
+.join h2{margin-bottom:8px}
+.join p{margin:0;color:#cadae0;max-width:620px}
+.join .actions{flex-direction:column;align-items:stretch}
+.join .button{min-width:220px}
+.join .secondary{color:#fff;background:#193a43;border-color:#49636b}
+.join .secondary:hover{background:#244b54}
+footer{background:var(--navy);color:#b6c9d2;padding:34px 0}
+.footer-row{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer-brand{width:128px}
+.footer-note{font-size:12px;max-width:460px;margin:0;color:#b6c9d2}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap;font-size:13px}
+.footer-links a:hover{color:#65f0c8}
+@media(max-width:900px){.wrap{width:calc(100% - 40px)}.hero{padding:48px 0}.hero-grid{gap:28px}.nav-links{gap:15px}.app-grid{gap:12px}.app-card{padding:20px}.join{padding:28px}}
+@media(max-width:720px){html{scroll-padding-top:92px}nav{height:68px;gap:12px}.brand img{width:119px}.nav-links{display:none}.hero-grid{grid-template-columns:1fr;gap:28px}.hero{padding:36px 0 34px}.hero p.description{font-size:16px;margin-bottom:20px}.hero h1{font-size:39px;margin-bottom:13px}.visual{padding:10px;gap:8px;border-radius:23px}.visual-card{padding:8px;border-radius:15px}.visual-card span{font-size:14px}.section-head{display:block;margin-bottom:20px}section.content{padding:44px 0}.app-grid,.services-grid{grid-template-columns:1fr}.app-card{padding:22px}.app-card .app-icon{margin-bottom:16px}.join{grid-template-columns:1fr;padding:24px;gap:24px}.join .button{min-width:0}.footer-row{align-items:flex-start;flex-direction:column}.footer-links{gap:16px}}
+@media(max-width:360px){.wrap{width:calc(100% - 28px)}.hero h1{font-size:32px}.actions>.button{width:100%}.languages button{padding:5px 7px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button{transition:none}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip" data-t="skip">انتقل إلى المحتوى</a>
+<header>
+<nav class="wrap" aria-label="DELIGO">
+<a class="brand" href="#main" aria-label="DELIGO"><img src="assets/logo-light.png" alt="Deligo" width="740" height="240"></a>
+<div class="nav-links">
+<a href="#services" data-t="navServices">الخدمات</a>
+<a href="#apps" data-t="navApps">التطبيقات</a>
+<a href="#join" data-t="navJoin">انضم إلينا</a>
+</div>
+<div class="languages" role="group" aria-label="Language / اللغة / Langue">
+<button type="button" data-lang="ar" aria-label="العربية" aria-pressed="true">ع</button>
+<button type="button" data-lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+<button type="button" data-lang="en" aria-label="English" aria-pressed="false">EN</button>
+</div>
+</nav>
+</header>
+<main id="main">
+<section class="hero">
+<div class="wrap hero-grid">
+<div>
+<p class="kicker" data-t="pilot">الجزائر • نسخة تجريبية</p>
+<h1><span data-t="hero1">كل ما تحتاجه،</span><span class="accent" data-t="hero2">أقرب إليك.</span></h1>
+<p class="description" data-t="heroDesc">تنقّل، اطلب وجبتك المفضلة أو أرسل طردك. DELIGO يجمع خدمات التنقل والتوصيل في منصة واحدة، صُممت للسوق الجزائري.</p>
+<div class="actions">
+<a class="button primary" href="https://deligo-rider-test.pages.dev"><span data-t="openRider">افتح تطبيق الزبون</span><span class="arrow" aria-hidden="true">→</span></a>
+<a class="button secondary" href="#join" data-t="joinUs">انضم إلى DELIGO</a>
+</div>
+<p class="note" data-t="webNote">جرّب التطبيقات مباشرة في المتصفح، دون تنزيل.</p>
+</div>
+<div class="visual">
+<div class="visual-card"><img src="assets/ride.png" alt="" width="384" height="256"><span data-t="ride">التنقل</span></div>
+<div class="visual-card"><img src="assets/food.png" alt="" width="384" height="256"><span data-t="food">الوجبات</span></div>
+<div class="visual-card"><img src="assets/parcel.png" alt="" width="384" height="256"><span data-t="parcel">الطرود</span></div>
+<div class="visual-card"><img src="assets/interwilaya.png" alt="" width="384" height="256"><span data-t="intercity">بين الولايات</span></div>
+</div>
+</div>
+</section>
+<section id="apps" class="content">
+<div class="wrap">
+<div class="section-head"><div><h2 data-t="appsTitle">اختر تطبيقك</h2><p data-t="appsDesc">ثلاث مساحات مستقلة، كل واحدة مصممة لاحتياجاتك.</p></div></div>
+<div class="app-grid">
+<article class="app-card customer">
+<img class="app-icon" src="assets/mark-emerald.png" alt="" width="56" height="56">
+<div class="app-name" lang="en">DELIGO RIDER</div>
+<h3 data-t="riderTitle">للزبائن</h3><p data-t="riderDesc">اطلب رحلة أو وجبة، أرسل طردًا وتابع طلباتك من حساب واحد.</p>
+<a class="button" href="https://deligo-rider-test.pages.dev"><span data-t="openRider">افتح تطبيق الزبون</span><span class="arrow" aria-hidden="true">→</span></a>
+</article>
+<article class="app-card">
+<img class="app-icon" src="assets/ride.png" alt="" width="56" height="56">
+<div class="app-name" lang="en">DELIGO DRIVER</div>
+<h3 data-t="driverTitle">للسائقين</h3><p data-t="driverDesc">أنشئ حسابك، قدّم بياناتك للمراجعة، واختر الخدمات التي تريد تقديمها.</p>
+<a class="button" href="https://deligo-driver-test.pages.dev"><span data-t="openDriver">التسجيل كسائق</span><span class="arrow" aria-hidden="true">→</span></a>
+</article>
+<article class="app-card">
+<img class="app-icon" src="assets/food.png" alt="" width="56" height="56">
+<div class="app-name" lang="en">DELIGO PARTNER</div>
+<h3 data-t="partnerTitle">للمطاعم</h3><p data-t="partnerDesc">سجّل مطعمك، وأدر القائمة والصور والطلبات ومواعيد العمل من بوابتك الخاصة.</p>
+<a class="button" href="https://deligo-partner-test.pages.dev"><span data-t="openPartner">التسجيل كمطعم</span><span class="arrow" aria-hidden="true">→</span></a>
+</article>
+</div>
+</div>
+</section>
+<section id="services" class="content">
+<div class="wrap">
+<div class="section-head"><div><h2 data-t="servicesTitle">خدمات DELIGO</h2><p data-t="servicesDesc">اكتشف الخدمات في تطبيق الزبون. التوفر حسب المنطقة وحالة التجربة.</p></div></div>
+<div class="services-grid">
+<article class="service"><h3 data-t="ride">التنقل</h3><p data-t="rideDesc">اطلب سيارة للتنقل إلى وجهتك.</p></article>
+<article class="service"><h3 data-t="food">الوجبات</h3><p data-t="foodDesc">تصفّح المطاعم والوجبات المتاحة واطلب التوصيل.</p></article>
+<article class="service"><h3 data-t="parcel">الطرود</h3><p data-t="parcelDesc">أرسل طردًا وحدد عنوان الاستلام والتسليم.</p></article>
+<article class="service"><h3 data-t="intercity">بين الولايات</h3><p data-t="intercityDesc">استكشف خيارات التنقل بين المدن والولايات.</p></article>
+<article class="service"><h3 data-t="errands">المشتريات</h3><p data-t="errandsDesc">اطلب المساعدة في شراء احتياجاتك وتوصيلها.</p></article>
+<article class="service"><h3 data-t="reserve">حجز موعد</h3><p data-t="reserveDesc">خطّط لخدمتك مسبقًا من خلال خيارات الحجز.</p></article>
+</div>
+</div>
+</section>
+<section id="join" class="content">
+<div class="wrap">
+<div class="join">
+<div><h2 data-t="joinTitle">كن جزءًا من DELIGO.</h2><p data-t="joinDesc">سواء كنت سائقًا أو صاحب مطعم، ابدأ من التطبيق المخصص لك. أنشئ حسابًا وأكمل خطوات التسجيل والمراجعة داخل التطبيق.</p></div>
+<div class="actions"><a class="button primary" href="https://deligo-driver-test.pages.dev"><span data-t="openDriver">التسجيل كسائق</span><span class="arrow" aria-hidden="true">→</span></a><a class="button secondary" href="https://deligo-partner-test.pages.dev"><span data-t="openPartner">التسجيل كمطعم</span><span class="arrow" aria-hidden="true">→</span></a></div>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap footer-row">
+<a href="#main" aria-label="DELIGO"><img class="footer-brand" src="assets/logo-dark.png" alt="Deligo" width="740" height="240"></a>
+<p class="footer-note" data-t="footerNote">© 2026 DELIGO · منصة تجريبية جزائرية. قد تتغير الخدمات وتغطية التوصيل خلال فترة الاختبار.</p>
+<div class="footer-links"><a href="https://deligo-admin-test.pages.dev" data-t="admin">دخول الإدارة</a><a href="#apps" data-t="navApps">التطبيقات</a></div>
+</div>
+</footer>
+<script>
+const translations={
+ar:{
+title:"DELIGO | خدمات التنقل والتوصيل في الجزائر",skip:"انتقل إلى المحتوى",navServices:"الخدمات",navApps:"التطبيقات",navJoin:"انضم إلينا",pilot:"الجزائر • نسخة تجريبية",hero1:"كل ما تحتاجه،",hero2:"أقرب إليك.",heroDesc:"تنقّل، اطلب وجبتك المفضلة أو أرسل طردك. DELIGO يجمع خدمات التنقل والتوصيل في منصة واحدة، صُممت للسوق الجزائري.",openRider:"افتح تطبيق الزبون",joinUs:"انضم إلى DELIGO",webNote:"جرّب التطبيقات مباشرة في المتصفح، دون تنزيل.",ride:"التنقل",food:"الوجبات",parcel:"الطرود",intercity:"بين الولايات",appsTitle:"اختر تطبيقك",appsDesc:"ثلاث مساحات مستقلة، كل واحدة مصممة لاحتياجاتك.",riderTitle:"للزبائن",riderDesc:"اطلب رحلة أو وجبة، أرسل طردًا وتابع طلباتك من حساب واحد.",driverTitle:"للسائقين",driverDesc:"أنشئ حسابك، قدّم بياناتك للمراجعة، واختر الخدمات التي تريد تقديمها.",openDriver:"التسجيل كسائق",partnerTitle:"للمطاعم",partnerDesc:"سجّل مطعمك، وأدر القائمة والصور والطلبات ومواعيد العمل من بوابتك الخاصة.",openPartner:"التسجيل كمطعم",servicesTitle:"خدمات DELIGO",servicesDesc:"اكتشف الخدمات في تطبيق الزبون. التوفر حسب المنطقة وحالة التجربة.",rideDesc:"اطلب سيارة للتنقل إلى وجهتك.",foodDesc:"تصفّح المطاعم والوجبات المتاحة واطلب التوصيل.",parcelDesc:"أرسل طردًا وحدد عنوان الاستلام والتسليم.",intercityDesc:"استكشف خيارات التنقل بين المدن والولايات.",errands:"المشتريات",errandsDesc:"اطلب المساعدة في شراء احتياجاتك وتوصيلها.",reserve:"حجز موعد",reserveDesc:"خطّط لخدمتك مسبقًا من خلال خيارات الحجز.",joinTitle:"كن جزءًا من DELIGO.",joinDesc:"سواء كنت سائقًا أو صاحب مطعم، ابدأ من التطبيق المخصص لك. أنشئ حسابًا وأكمل خطوات التسجيل والمراجعة داخل التطبيق.",footerNote:"© 2026 DELIGO · منصة تجريبية جزائرية. قد تتغير الخدمات وتغطية التوصيل خلال فترة الاختبار.",admin:"دخول الإدارة"},
+fr:{
+title:"DELIGO | Mobilité et livraison en Algérie",skip:"Aller au contenu",navServices:"Services",navApps:"Applications",navJoin:"Nous rejoindre",pilot:"Algérie · Version d’essai",hero1:"Tout ce dont vous avez besoin,",hero2:"plus près de vous.",heroDesc:"Déplacez-vous, commandez votre repas préféré ou envoyez un colis. DELIGO réunit mobilité et livraison sur une seule plateforme conçue pour l’Algérie.",openRider:"Ouvrir l’app client",joinUs:"Rejoindre DELIGO",webNote:"Essayez les applications directement dans votre navigateur, sans téléchargement.",ride:"Transport",food:"Repas",parcel:"Colis",intercity:"Interwilaya",appsTitle:"Choisissez votre application",appsDesc:"Trois espaces indépendants, adaptés à vos besoins.",riderTitle:"Pour les clients",riderDesc:"Commandez une course ou un repas, envoyez un colis et suivez vos demandes depuis un seul compte.",driverTitle:"Pour les chauffeurs",driverDesc:"Créez votre compte, soumettez vos informations pour validation et choisissez les services à proposer.",openDriver:"S’inscrire comme chauffeur",partnerTitle:"Pour les restaurants",partnerDesc:"Inscrivez votre restaurant, gérez vos menus, photos, commandes et horaires depuis votre espace dédié.",openPartner:"Inscrire mon restaurant",servicesTitle:"Les services DELIGO",servicesDesc:"Découvrez les services dans l’app client. Disponibilité selon la zone et la phase de test.",rideDesc:"Commandez un véhicule pour rejoindre votre destination.",foodDesc:"Découvrez les restaurants et les plats disponibles, puis commandez une livraison.",parcelDesc:"Expédiez un colis et choisissez les adresses de collecte et de livraison.",intercityDesc:"Explorez les options de déplacement entre villes et wilayas.",errands:"Courses",errandsDesc:"Demandez de l’aide pour vos achats et leur livraison.",reserve:"Réservation",reserveDesc:"Planifiez votre service à l’avance avec les options de réservation.",joinTitle:"Faites partie de DELIGO.",joinDesc:"Chauffeur ou restaurateur, commencez depuis votre application dédiée. Créez votre compte et suivez les étapes d’inscription et de validation.",footerNote:"© 2026 DELIGO · Plateforme algérienne en phase d’essai. Les services et la couverture peuvent évoluer durant les tests.",admin:"Accès administration"},
+en:{
+title:"DELIGO | Mobility and delivery in Algeria",skip:"Skip to content",navServices:"Services",navApps:"Apps",navJoin:"Join us",pilot:"Algeria · Test version",hero1:"Everything you need,",hero2:"closer to you.",heroDesc:"Get a ride, order your favorite meal or send a parcel. DELIGO brings mobility and delivery together on one platform designed for Algeria.",openRider:"Open customer app",joinUs:"Join DELIGO",webNote:"Try the apps in your browser, no download required.",ride:"Rides",food:"Food",parcel:"Parcels",intercity:"Intercity",appsTitle:"Choose your app",appsDesc:"Three separate spaces, designed around your needs.",riderTitle:"For customers",riderDesc:"Request a ride or meal, send a parcel and follow your requests from one account.",driverTitle:"For drivers",driverDesc:"Create an account, submit your details for review and choose the services you want to offer.",openDriver:"Register as a driver",partnerTitle:"For restaurants",partnerDesc:"Register your restaurant and manage your menu, photos, orders and opening hours in your own portal.",openPartner:"Register a restaurant",servicesTitle:"DELIGO services",servicesDesc:"Explore services in the customer app. Availability depends on the area and test phase.",rideDesc:"Request a car to get to your destination.",foodDesc:"Browse available restaurants and meals, then order delivery.",parcelDesc:"Send a parcel and select pickup and delivery addresses.",intercityDesc:"Explore transport options between cities and provinces.",errands:"Errands",errandsDesc:"Request help with shopping and delivery.",reserve:"Reservations",reserveDesc:"Plan your service in advance using reservation options.",joinTitle:"Become part of DELIGO.",joinDesc:"Whether you drive or run a restaurant, start in your dedicated app. Create an account and complete registration and review steps there.",footerNote:"© 2026 DELIGO · Algerian test platform. Services and delivery coverage may change during testing.",admin:"Admin access"}
+};
+function setLanguage(lang){
+ if(!Object.prototype.hasOwnProperty.call(translations,lang))lang="ar";
+ const dictionary=translations[lang];
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.title=dictionary.title;
+ document.querySelectorAll("[data-t]").forEach(el=>{const s=dictionary[el.dataset.t];if(s)el.textContent=s;});
+ document.querySelectorAll("[data-lang]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.lang===lang)));
+ try{localStorage.setItem("deligo-site-language",lang);}catch(e){}
+}
+document.querySelectorAll("[data-lang]").forEach(btn=>btn.addEventListener("click",()=>setLanguage(btn.dataset.lang)));
+let saved="ar";try{saved=localStorage.getItem("deligo-site-language")||"ar";}catch(e){}
+setLanguage(saved);
+</script>
+</body>
+</html>
