@@ -38,6 +38,8 @@ class KitchenBoard extends StatelessWidget {
     final groups=lanes(orders);
     final titles=[_t('جديدة','Nouvelles','New'),_t('قيد التحضير','En cuisine','In kitchen'),
       _t('جاهزة للاستلام','Prêtes','Ready')];
+    const colors=[Color(0xFFDDF4E9),Color(0xFFE0EFF3),Color(0xFFDCF2DF)];
+    const icons=[Icons.receipt_long_outlined,Icons.soup_kitchen_outlined,Icons.shopping_bag_outlined];
     Widget list(int i)=>Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       if(groups[i].isEmpty)Padding(padding:const EdgeInsets.all(24),child:Text(
         _t('لا توجد طلبات هنا','Aucune commande ici','No orders here'),textAlign:TextAlign.center,
@@ -49,13 +51,18 @@ class KitchenBoard extends StatelessWidget {
         return Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
           for(var i=0;i<3;i++)...[
             if(i>0)const SizedBox(width:12),
-            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-              Container(padding:const EdgeInsets.all(12),
-                decoration:BoxDecoration(color:deligoMidnight,borderRadius:BorderRadius.circular(12)),
-                child:Text('${titles[i]} (${groups[i].length})',
-                  style:const TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w700))),
-              const SizedBox(height:8),list(i),
-            ])),
+            Expanded(child:Container(padding:const EdgeInsets.all(8),
+              decoration:BoxDecoration(color:colors[i],borderRadius:BorderRadius.circular(16)),
+              child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                Padding(padding:const EdgeInsets.all(8),child:Row(children:[
+                  Icon(icons[i],color:deligoGreen,size:22),const SizedBox(width:8),
+                  Expanded(child:Text(titles[i],style:const TextStyle(color:deligoInk,fontSize:16,fontWeight:FontWeight.w800))),
+                  CircleAvatar(backgroundColor:Colors.white,foregroundColor:deligoGreen,radius:14,
+                    child:Text('${groups[i].length}',style:const TextStyle(fontSize:12,fontWeight:FontWeight.w700))),
+                ])),
+                const SizedBox(height:4),list(i),
+              ]),
+            )),
           ],
         ]);
       }
@@ -100,20 +107,20 @@ class _KitchenTicket extends StatelessWidget {
     Widget button(String target,String label,{bool confirm=false})=>Padding(
       padding:const EdgeInsets.only(top:8),
       child:FilledButton(
-        style:FilledButton.styleFrom(minimumSize:const Size.fromHeight(60),
-          textStyle:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
+        style:FilledButton.styleFrom(minimumSize:const Size.fromHeight(49),
+          textStyle:const TextStyle(fontSize:16,fontWeight:FontWeight.w700)),
         onPressed:board.onAdvance==null?null:()=>board.onAdvance!(order,target,confirm,label),
         child:Text(label,textAlign:TextAlign.center)));
 
     return Padding(padding:const EdgeInsets.only(bottom:12),
       child:Material(color:Theme.of(context).colorScheme.surface,clipBehavior:Clip.antiAlias,
-        shape:const _TicketShape(),
+        shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14),side:const BorderSide(color:deligoLine)),
         child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          Container(color:status=='submitted'?deligoApricot:late?const Color(0xFFFEE4E2):const Color(0xFFEAECF0),
+          Container(color:late?const Color(0xFFFEE4E2):const Color(0xFFF6F5F0),
             padding:const EdgeInsets.fromLTRB(16,10,16,10),
             child:Wrap(alignment:WrapAlignment.spaceBetween,crossAxisAlignment:WrapCrossAlignment.center,spacing:8,children:[
               Text('#${id.length>8?id.substring(0,8):id}',textDirection:TextDirection.ltr,
-                style:const TextStyle(color:deligoMidnight,fontSize:28,fontWeight:FontWeight.w700,
+                style:const TextStyle(color:deligoMidnight,fontSize:20,fontWeight:FontWeight.w800,
                   fontFeatures:[FontFeature.tabularFigures()])),
               if(clock!=null)Row(mainAxisSize:MainAxisSize.min,children:[
                 Icon(late?Icons.warning_amber_rounded:Icons.schedule,size:20,color:late?deligoError:deligoMidnight),
@@ -130,7 +137,7 @@ class _KitchenTicket extends StatelessWidget {
                   SizedBox(width:44,child:Text('${item['qty']}×',textDirection:TextDirection.ltr,
                     style:const TextStyle(fontSize:20,fontWeight:FontWeight.w700))),
                   Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                    Text('${item['name']}',style:const TextStyle(fontSize:18,fontWeight:FontWeight.w700)),
+                    Text('${item['name']}',style:const TextStyle(fontSize:16,fontWeight:FontWeight.w700)),
                     for(final extra in _maps(item['addons']))Text('+ ${extra['name']}',style:const TextStyle(fontSize:15)),
                   ])),
                 ])),
@@ -154,23 +161,3 @@ class _KitchenTicket extends StatelessWidget {
   }
 }
 
-/// Order-slip outline with the diagonal cut taken from the Deligo "D".
-class _TicketShape extends ShapeBorder {
-  const _TicketShape();
-  @override EdgeInsetsGeometry get dimensions=>EdgeInsets.zero;
-  @override Path getOuterPath(Rect r,{TextDirection? textDirection}){
-    const cut=18.0;
-    final rtl=textDirection==TextDirection.rtl;
-    final path=Path()..moveTo(r.left+(rtl?cut:0),r.top)..lineTo(r.right-(rtl?0:cut),r.top);
-    if(!rtl)path.lineTo(r.right,r.top+cut);
-    path..lineTo(r.right,r.bottom)..lineTo(r.left,r.bottom);
-    if(rtl)path.lineTo(r.left,r.top+cut);
-    return path..close();
-  }
-  @override Path getInnerPath(Rect rect,{TextDirection? textDirection})=>getOuterPath(rect,textDirection:textDirection);
-  @override void paint(Canvas canvas,Rect rect,{TextDirection? textDirection}){
-    canvas.drawPath(getOuterPath(rect,textDirection:textDirection),
-      Paint()..style=PaintingStyle.stroke..color=deligoLine);
-  }
-  @override ShapeBorder scale(double t)=>this;
-}

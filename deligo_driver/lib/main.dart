@@ -1,3 +1,4 @@
+import 'flow_map_preview.dart';
 import 'app_updates.dart';
 import 'dart:async';
 import 'parcel_weight.dart';
@@ -550,7 +551,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
           'Test ride finished. No real payment.'),
           style: TextStyle(color: secondary)),
       ],
-    ]), color: active?const Color(0xFF172538):completed?const Color(0xFFE8F6EF):Colors.white);
+    ]), color: active?const Color(0xFF153A39):completed?const Color(0xFFE8F6EF):Colors.white);
     return active?Theme(data:deligoTheme(driver:true,brightness:Brightness.dark),
       child:DefaultTextStyle(style:const TextStyle(color:Colors.white,fontSize:14),child:panel)):panel;
   }
@@ -583,7 +584,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
   }
 
   Widget _launchOffer(TestRide ride){
-    const surface=Color(0xFF172538);
+    const surface=Color(0xFF153A39);
     const muted=Color(0xFFCAD5E3);
     final title=ride.isFood?tr('توصيل طعام','Livraison repas','Food delivery'):
       ride.isParcel?tr('توصيل طرد','Nouveau colis','Parcel delivery'):tr('رحلة جديدة','Nouvelle course','New ride');
@@ -591,7 +592,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
     final duration='${(ride.durationSeconds/60).ceil()} min';
     return Container(key:ValueKey('driver-card-${ride.assignmentId??ride.id}'),
       margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(18),
-      decoration:BoxDecoration(color:surface,borderRadius:BorderRadius.circular(26),border:Border.all(color:const Color(0xFF34465B))),
+      decoration:BoxDecoration(color:surface,borderRadius:BorderRadius.circular(26),border:Border.all(color:const Color(0xFF28504D))),
       child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         Center(child:Container(width:44,height:5,decoration:BoxDecoration(color:const Color(0xFF98A2B3),borderRadius:BorderRadius.circular(8)))),
         const SizedBox(height:17),
@@ -599,7 +600,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
           Image.asset('assets/deligo_launch/${ride.isFood?'food':ride.isParcel?'parcel':'ride'}.png',width:64,height:48,fit:BoxFit.contain,
             errorBuilder:(_,error,stack)=>Icon(ride.isFood?Icons.restaurant_outlined:ride.isParcel?Icons.inventory_2_outlined:Icons.directions_car_outlined,color:deligoEmerald,size:30)),
           const SizedBox(width:10),Expanded(child:Text(title,style:const TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w700))),
-          Text('${ride.fareDzd} DA',textDirection:TextDirection.ltr,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w800,fontSize:25)),
+          Text('${ride.fareDzd} DA',textDirection:TextDirection.ltr,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w800,fontSize:31)),
         ]),
         const Divider(color:Color(0xFF43566A),height:24),
         Row(children:[
@@ -642,7 +643,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
     final offers=s.offers.where((r)=>!_dismissedOffers.contains(r.id)).toList();
     return Padding(padding:const EdgeInsets.fromLTRB(12,0,12,10),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       if(!s.available||offers.isEmpty) Container(padding:const EdgeInsets.all(20),
-        decoration:BoxDecoration(color:const Color(0xFF172538),borderRadius:BorderRadius.circular(24)),
+        decoration:BoxDecoration(color:const Color(0xFF153A39),borderRadius:BorderRadius.circular(24)),
         child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Icon(s.available?Icons.radar_rounded:Icons.pause_circle_outline,color:deligoEmerald,size:30),const SizedBox(height:10),
           Text(!s.available?tr('فعّل التوفر','Passez en ligne','Go online'):
@@ -664,7 +665,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
     return Directionality(
       textDirection: _language == 0 ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor:s?.approved==true?const Color(0xFF061526):deligoPaper,
+        backgroundColor:s?.approved==true?const Color(0xFF071F22):deligoPaper,
         drawer: Builder(builder:(drawerContext)=>DeligoPremiumDrawer(language:_language,driver:true,children:[
           DeligoMenuItem(icon:Icons.home_outlined,title:tr('الرئيسية','Accueil','Home'),onTap:(){Navigator.of(drawerContext).pop();setState(()=>_driverTab=0);}),
           DeligoMenuItem(icon:Icons.person_outline,title:tr('حسابي','Mon compte','My account'),onTap:(){Navigator.of(drawerContext).pop();Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>DeligoAccountPage(language:_language)));}),
@@ -683,7 +684,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
           DeligoMenuItem(icon:Icons.logout_rounded,title:tr('خروج','Déconnexion','Sign out'),onTap:_busy?null:(){Navigator.of(drawerContext).pop();_signOut();}),
         ])),
         appBar: AppBar(
-          backgroundColor:s?.approved==true?const Color(0xFF061526):Colors.white,
+          backgroundColor:s?.approved==true?const Color(0xFF071F22):Colors.white,
           foregroundColor:s?.approved==true?Colors.white:deligoInk,
           title: DeligoBrandTitle(driver:true,onDark:s?.approved==true),
           actions: [
@@ -695,7 +696,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
         ),
         bottomNavigationBar:s?.approved==true?Theme(data:deligoTheme(driver:true,brightness:Brightness.dark),child:ClipRRect(
           borderRadius:const BorderRadius.vertical(top:Radius.circular(24)),child:NavigationBar(
-          backgroundColor:const Color(0xFF10243A),indicatorColor:const Color(0xFF154F49),height:68,
+          backgroundColor:const Color(0xFF102F31),indicatorColor:const Color(0xFF21574D),height:68,
           selectedIndex:_driverTab,onDestinationSelected:(v){if(v==3){_accountPage();}else{setState(()=>_driverTab=v);}},
           destinations:[
             NavigationDestination(icon:const Icon(Icons.home_outlined),label:tr('الرئيسية','Accueil','Home')),
@@ -710,6 +711,9 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
             onAvailability:(){_mutate(()=>_api.setAvailable(!s.available));if(!s.available)setState(()=>_driverTab=1);},
             onVehicle:_vehiclePage,onServices:()=>_servicesPage(),onErrands:()=>_servicesPage('errands'),
             onRequests:()=>setState(()=>_driverTab=1),
+            mapPreview:_driverTab==0&&const String.fromEnvironment('GEOAPIFY_API_KEY').isNotEmpty
+              ?FlowMapPreview(language:_language,dark:true,onOpen:()=>setState(()=>_driverTab=1),
+                apiKey:const String.fromEnvironment('GEOAPIFY_API_KEY')):null,
           ))else const SizedBox.shrink(),
           SafeArea(
           child: Scrollbar(

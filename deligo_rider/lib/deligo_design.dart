@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-// Emerald Motion — shared, offline design tokens.
-const deligoMidnight = Color(0xFF0B1220);
-const deligoEmerald = Color(0xFF00C896);
-const deligoGreen = Color(0xFF007A5C);
-const deligoInk = Color(0xFF101828);
-const deligoPaper = Color(0xFFF5F7FA);
-const deligoLine = Color(0xFFD0D5DD);
-const deligoMuted = Color(0xFF475467);
+// DELIGO FLOW — shared, offline design tokens.
+const deligoMidnight = Color(0xFF092D2B);
+const deligoEmerald = Color(0xFF10DFA1);
+const deligoGreen = Color(0xFF00634D);
+const deligoInk = Color(0xFF10221F);
+const deligoPaper = Color(0xFFF6F5F0);
+const deligoLine = Color(0xFFE1E5DF);
+const deligoMuted = Color(0xFF53655F);
 const deligoGold = Color(0xFFC8A96B);
 const deligoError = Color(0xFFB42318);
 const deligoApricot = Color(0xFFFFB454);
@@ -32,7 +32,7 @@ class DeligoBrandTitle extends StatelessWidget {
     Flexible(child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text('Deligo',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:22,height:1.1,letterSpacing:-.8,
         fontStyle:FontStyle.italic,fontWeight:FontWeight.w700,color:onDark?Colors.white:deligoInk)),
-      if(driver)Text('Driver',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11,
+      Text(driver?'Driver · Flow':'Flow',maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11,
         height:1.15,fontWeight:FontWeight.w700,color:onDark?deligoEmerald:deligoGreen)),
     ])),
   ]);
@@ -43,11 +43,11 @@ const deligoHeroDecoration=BoxDecoration(color:deligoMidnight,borderRadius:Borde
 // been audited. Dark tokens are exposed for isolated new screens.
 ThemeData deligoTheme({bool driver=false,bool admin=false,Brightness brightness=Brightness.light}) {
   final dark=brightness==Brightness.dark;
-  final surface=dark?const Color(0xFF18243A):Colors.white;
+  final surface=dark?const Color(0xFF153A39):Colors.white;
   final ink=dark?Colors.white:deligoInk;
-  final line=dark?const Color(0xFF475467):deligoLine;
-  final shape=RoundedRectangleBorder(borderRadius:BorderRadius.circular(12));
-  final outline=OutlineInputBorder(borderRadius:BorderRadius.circular(12),borderSide:BorderSide(color:line));
+  final line=dark?const Color(0xFF53655F):deligoLine;
+  final shape=RoundedRectangleBorder(borderRadius:BorderRadius.circular(16));
+  final outline=OutlineInputBorder(borderRadius:BorderRadius.circular(16),borderSide:BorderSide(color:line));
   return ThemeData(
     useMaterial3:true,
     fontFamily:'DeligoInter',fontFamilyFallback:const ['DeligoArabic'],
@@ -59,7 +59,7 @@ ThemeData deligoTheme({bool driver=false,bool admin=false,Brightness brightness=
     appBarTheme:AppBarTheme(backgroundColor:surface,foregroundColor:ink,surfaceTintColor:Colors.transparent,
       elevation:0,scrolledUnderElevation:1,toolbarHeight:64),
     filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(
-      backgroundColor:dark?deligoEmerald:deligoGreen,foregroundColor:dark?deligoMidnight:Colors.white,minimumSize:Size(0,driver?56:52),shape:shape,
+      backgroundColor:dark?deligoEmerald:deligoGreen,foregroundColor:dark?deligoMidnight:Colors.white,minimumSize:Size(0,driver?58:54),shape:shape,
       textStyle:const TextStyle(fontWeight:FontWeight.w700))),
     outlinedButtonTheme:OutlinedButtonThemeData(style:OutlinedButton.styleFrom(
       foregroundColor:ink,minimumSize:const Size(0,48),shape:shape,side:BorderSide(color:line),
@@ -72,7 +72,7 @@ ThemeData deligoTheme({bool driver=false,bool admin=false,Brightness brightness=
     cardTheme:CardThemeData(elevation:0,margin:const EdgeInsets.symmetric(vertical:4),color:surface,
       shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:BorderSide(color:line))),
     dividerTheme:DividerThemeData(color:line,space:24),
-    navigationBarTheme:NavigationBarThemeData(backgroundColor:surface,indicatorColor:dark?const Color(0xFF174C40):const Color(0xFFC6F5E7),
+    navigationBarTheme:NavigationBarThemeData(backgroundColor:surface,indicatorColor:dark?const Color(0xFF21574D):const Color(0xFFD7F5E7),
       height:76,labelTextStyle:WidgetStatePropertyAll(TextStyle(fontSize:12,fontWeight:FontWeight.w700,color:ink))),
     snackBarTheme:SnackBarThemeData(behavior:SnackBarBehavior.floating,backgroundColor:deligoMidnight,
       contentTextStyle:const TextStyle(color:Colors.white),shape:shape),

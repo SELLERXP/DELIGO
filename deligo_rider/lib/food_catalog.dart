@@ -86,26 +86,9 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
   }
   void _orders()=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>FoodOrdersPage(language:widget.language,role:'rider',onReorder:_openFoodReorder)));
   @override Widget build(BuildContext context)=>Directionality(textDirection:widget.language==0?TextDirection.rtl:TextDirection.ltr,child:Scaffold(
-    backgroundColor:const Color(0xFFEAF4F9),
-    appBar:AppBar(backgroundColor:const Color(0xFFEAF4F9),title:Text(t('الوجبات','Repas','Food'),style:const TextStyle(fontWeight:FontWeight.w800)),actions:[IconButton(onPressed:_orders,tooltip:t('طلباتي','Mes commandes','My orders'),icon:const Icon(Icons.receipt_long_outlined)),IconButton(onPressed:_busy?null:_load,icon:const Icon(Icons.refresh))]),
+    backgroundColor:deligoPaper,
+    appBar:AppBar(backgroundColor:deligoPaper,title:Text(t('الوجبات','Repas','Food'),style:const TextStyle(fontWeight:FontWeight.w800)),actions:[IconButton(onPressed:_orders,tooltip:t('طلباتي','Mes commandes','My orders'),icon:const Icon(Icons.receipt_long_outlined)),IconButton(onPressed:_busy?null:_load,icon:const Icon(Icons.refresh))]),
     body:ListView(padding:const EdgeInsets.all(16),children:[
-      Container(padding:const EdgeInsets.all(16),decoration:const BoxDecoration(
-        gradient:LinearGradient(colors:[Color(0xFF171612),Color(0xFF503821)],begin:AlignmentDirectional.centerStart,end:AlignmentDirectional.centerEnd),borderRadius:BorderRadius.all(Radius.circular(22))),
-        child:Row(children:[
-          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(t('وجبتك المفضلة','Vos repas préférés','Your favorite meals'),style:const TextStyle(color:Colors.white,fontSize:23,fontWeight:FontWeight.w800,height:1.1)),
-            const SizedBox(height:8),Text(t('اكتشف قوائم المطاعم المعتمدة','Découvrez les menus des restaurants agréés','Explore approved restaurant menus'),
-              style:const TextStyle(color:Color(0xFFFFF0D8))),
-            const SizedBox(height:10),
-            FilledButton(onPressed:_enabled?(){
-              final target=_restaurantsKey.currentContext;
-              if(target!=null)Scrollable.ensureVisible(target,duration:const Duration(milliseconds:300),alignment:.08);
-            }:null,style:FilledButton.styleFrom(backgroundColor:const Color(0xFF20E3B0),foregroundColor:deligoInk,minimumSize:const Size(0,42),padding:const EdgeInsets.symmetric(horizontal:12)),
-              child:Text(t('تصفح المطاعم','Voir les restaurants','Browse restaurants'),maxLines:2,textAlign:TextAlign.center)),
-          ])),
-          Image.asset('assets/deligo_launch/food.png',width:120,height:100,fit:BoxFit.contain,
-            errorBuilder:(_,error,stack)=>const Icon(Icons.restaurant,color:deligoEmerald,size:48)),
-        ])),
       const SizedBox(height:8),Text(t('طلبات تجريبية فقط — دون دفع حقيقي.','Commandes test uniquement — aucun paiement réel.','Test orders only — no real payment.')),
       if(_busy)const LinearProgressIndicator(),
       if(_failed)Text(t('تعذر الاتصال بالكتالوج.','Catalogue indisponible.','Could not load the catalog.')),
@@ -126,15 +109,35 @@ class _FoodCatalogPageState extends State<FoodCatalogPage> {
           FilterChip(label:Text(t('المفضلة','Favoris','Favorites')),selected:_favoritesOnly,onSelected:_favoritesReady?(v)=>setState(()=>_favoritesOnly=v):null,avatar:const Icon(Icons.favorite_border,size:16)),
         ]),
         const SizedBox(height:12),
+        if(_visible.isNotEmpty)
+          Material(color:deligoMidnight,borderRadius:BorderRadius.circular(18),clipBehavior:Clip.antiAlias,
+            child:InkWell(onTap:()=>_openCheckout(_visible.first),child:Row(children:[
+              Expanded(child:Padding(padding:const EdgeInsets.all(16),child:Column(
+                crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+                  Text(t('اكتشف: ','À découvrir : ','Discover: ')+_visible.first['name'].toString(),maxLines:2,overflow:TextOverflow.ellipsis,
+                    style:const TextStyle(color:Colors.white,fontSize:23,fontWeight:FontWeight.w800)),
+                  const SizedBox(height:8),
+                  Text(t('اكتشف القائمة','Découvrir le menu','Explore the menu'),
+                    style:const TextStyle(color:Color(0xFFD7F5E7))),
+                  const SizedBox(height:8),const CircleAvatar(radius:19,backgroundColor:Colors.white,
+                    foregroundColor:deligoGreen,child:Icon(Icons.arrow_forward_rounded)),
+                ]))),
+              SizedBox(width:124,height:142,child:_visible.first['photo_version'] is String
+                ?FoodPhoto(target:_visible.first['id'],version:_visible.first['photo_version'],width:124,height:142,icon:Icons.storefront_outlined)
+                :Image.asset('assets/deligo_launch/food.png',fit:BoxFit.contain,errorBuilder:(_,error,stack)=>
+                  const Icon(Icons.restaurant,color:deligoEmerald,size:44))),
+            ])),
+          ),
+        const SizedBox(height:12),
         if(_favoriteMessage!=null)Text(_favoriteMessage!),
-        Text(t('المطاعم','Restaurants','Restaurants'),key:_restaurantsKey,style:const TextStyle(fontSize:23,fontWeight:FontWeight.w800)),
+        Text(t('المطاعم','Restaurants','Restaurants'),key:_restaurantsKey,style:const TextStyle(fontSize:21,fontWeight:FontWeight.w800)),
         const SizedBox(height:6),
         if(!_busy&&_partners.isNotEmpty&&_visible.isEmpty)Text(t('لا توجد نتائج مطابقة.','Aucun résultat.','No matching results.')),
         for(final restaurant in _visible)Card(child:InkWell(
           borderRadius:BorderRadius.circular(12),
           onTap:()=>_openCheckout(restaurant),
           child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[
-            FoodPhoto(target:restaurant['id'],version:restaurant['photo_version'],width:82,height:80,icon:Icons.storefront_outlined),
+            ClipRRect(borderRadius:BorderRadius.circular(12),child:FoodPhoto(target:restaurant['id'],version:restaurant['photo_version'],width:82,height:80,icon:Icons.storefront_outlined)),
             const SizedBox(width:12),
             Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text(restaurant['name'].toString(),style:Theme.of(context).textTheme.titleMedium),
@@ -407,7 +410,7 @@ class _FoodCheckoutState extends State<FoodCheckout>{
     final q=_quote,p=_destination,store=_store;
     return Directionality(textDirection:widget.language==0?TextDirection.rtl:TextDirection.ltr,child:Scaffold(
       appBar:AppBar(title:Text(widget.restaurant['name'].toString())),
-      bottomNavigationBar:SafeArea(top:false,child:Padding(
+      bottomNavigationBar:Material(color:Colors.white,elevation:3,child:SafeArea(top:false,child:Padding(
         padding:const EdgeInsets.fromLTRB(12,6,12,12),child:Column(mainAxisSize:MainAxisSize.min,
           crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             if(!_orderAllowed)Text(_closedReason,key:const ValueKey('food-order-reason'),
@@ -428,7 +431,7 @@ class _FoodCheckoutState extends State<FoodCheckout>{
                     t('حدد عنوان التوصيل','Choisir la livraison','Choose delivery location'))),
                 if(_qty.isNotEmpty)Text(q!=null?"${q['total_dzd']} DA":'$_estimate DA',style:const TextStyle(fontWeight:FontWeight.w800)),
               ])),
-          ]))),
+          ])))),
       body:ListView(controller:_scroll,padding:const EdgeInsets.all(16),children:[
         if(widget.restaurant['photo_version'] is String)FoodPhoto(target:widget.restaurant['id'],version:widget.restaurant['photo_version'],width:double.infinity,height:180,icon:Icons.storefront_outlined),
         if(widget.restaurant['open_minute'] is num&&widget.restaurant['close_minute'] is num)

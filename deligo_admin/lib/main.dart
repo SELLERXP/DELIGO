@@ -27,7 +27,7 @@ const green = Color(0xFF075443);
 const deep = Color(0xFF171F1D);
 const ink = Color(0xFF17201E);
 const muted = Color(0xFF52645E);
-const paper = Color(0xFFF1F3F3);
+const paper = Color(0xFFF6F5F0);
 const line = Color(0xFFDFE8E2);
 const red = Color(0xFF9B382C);
 const orange = Color(0xFF986017);
@@ -457,9 +457,39 @@ class _AdminHomeState extends State<AdminHome> with WidgetsBindingObserver {
     if(!compact)DataCell(TextButton(onPressed:()=>_rideDetails(ride),child:Text(t('عرض','Voir','View')))),
     DataCell(Text(dateText(ride.createdAt),textDirection:TextDirection.ltr)),
   ])).toList());
+  Widget _serviceBreakdown(AdminSnapshot snapshot){
+    final rows=snapshot.rides;
+    final counts=[rows.where((r)=>!r.isDelivery).length,rows.where((r)=>r.isFood).length,rows.where((r)=>r.isParcel).length];
+    final titles=[t('تنقل','Courses','Rides'),t('وجبات','Repas','Food'),t('طرود','Colis','Parcels')];
+    const icons=[Icons.directions_car_outlined,Icons.restaurant_outlined,Icons.inventory_2_outlined];
+    return _panel(Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      _heading(t('نشاط الخدمات','Activité par service','Service activity')),
+      const SizedBox(height:4),
+      Text(t('حسب الطلبات المحمّلة فقط','Demandes chargées uniquement','Loaded requests only'),style:const TextStyle(color:muted,fontSize:12)),
+      const SizedBox(height:12),
+      for(var i=0;i<3;i++)...[
+        Row(children:[Icon(icons[i],color:green,size:21),const SizedBox(width:8),
+          Expanded(child:Text(titles[i],style:const TextStyle(fontWeight:FontWeight.w700))),
+          Text(grouped(counts[i]),style:const TextStyle(fontWeight:FontWeight.w800))]),
+        const SizedBox(height:6),
+        ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(
+          value:rows.isEmpty?0:counts[i]/rows.length,minHeight:10,backgroundColor:const Color(0xFFE8EEE8),
+          color:const Color(0xFF15936E))),
+        const SizedBox(height:12),
+      ],
+      const Divider(),
+      Wrap(spacing:8,runSpacing:8,children:[
+        OutlinedButton.icon(onPressed:()=>_navigate(AdminPage.rides),icon:const Icon(Icons.route_outlined),label:Text(t('الرحلات','Courses','Rides'))),
+        OutlinedButton.icon(onPressed:()=>_navigate(AdminPage.foodOrders),icon:const Icon(Icons.restaurant_outlined),label:Text(t('الوجبات','Repas','Food'))),
+        OutlinedButton.icon(onPressed:()=>_navigate(AdminPage.parcels),icon:const Icon(Icons.inventory_2_outlined),label:Text(t('الطرود','Colis','Parcels'))),
+      ]),
+    ]));
+  }
   Widget _overview(AdminSnapshot snapshot) {
     final s=snapshot.stats!;
     return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      Text(t('مركز العمليات','Centre des opérations','Operations center'),style:const TextStyle(fontSize:28,fontWeight:FontWeight.w900,color:ink)),
+      const SizedBox(height:12),
       LayoutBuilder(builder:(context,c){
         final n=c.maxWidth>=920?4:c.maxWidth>=520?2:1;
         final width=(c.maxWidth-14*(n-1))/n;
@@ -500,6 +530,8 @@ class _AdminHomeState extends State<AdminHome> with WidgetsBindingObserver {
         if(!side)return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[states,const SizedBox(height:14),totals]);
         return Row(crossAxisAlignment:CrossAxisAlignment.start,children:[Expanded(child:states),const SizedBox(width:14),Expanded(child:totals)]);
       }),
+      const SizedBox(height:18),
+      _serviceBreakdown(snapshot),
       const SizedBox(height:18),
       _panel(Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         _heading(t('أحدث الطلبات','Demandes récentes','Recent requests'),action:TextButton(

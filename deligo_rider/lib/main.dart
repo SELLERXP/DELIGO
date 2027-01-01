@@ -1,3 +1,4 @@
+import 'flow_map_preview.dart';
 import 'app_updates.dart';
 import 'package:flutter/foundation.dart';
 import 'parcel_weight.dart';
@@ -247,15 +248,25 @@ class _DeligoHomeState extends State<DeligoHome> {
       const SizedBox(height:12),
       Text(tr('اختيار وزن سريع (كغ)','Poids rapide (kg)','Quick weight (kg)'),style:const TextStyle(fontWeight:FontWeight.w700)),
       const SizedBox(height:6),
-      Wrap(spacing:8,runSpacing:4,children:[
-        for(final kg in [5,15,30]) ChoiceChip(label:Text('$kg kg'),selected:_parcelWeightG==kg*1000,
-          onSelected:_parcelLocked||(_pricing!=null&&!_pricing!.allowsWeight(kg*1000))?null:(selected){
-            if(!selected)return;
-            setState((){
-              _weightController.text='$kg';
-              if(_pricing!=null&&_route!=null)_pricingFailed=_estimate(_pricing,_route!)==null;
-            });
-          }),
+      Row(children:[
+        for(final kg in [5,15,30]) ...[
+          if(kg!=5)const SizedBox(width:6),
+          Expanded(child:ChoiceChip(
+            label:Column(mainAxisSize:MainAxisSize.min,children:[
+              const Icon(Icons.inventory_2_outlined,size:24),
+              const SizedBox(height:5),Text('$kg kg',textDirection:TextDirection.ltr),
+            ]),
+            labelPadding:const EdgeInsets.symmetric(vertical:10),
+            showCheckmark:false,selected:_parcelWeightG==kg*1000,
+            onSelected:_parcelLocked||(_pricing!=null&&!_pricing!.allowsWeight(kg*1000))?null:(selected){
+              if(!selected)return;
+              setState((){
+                _weightController.text='$kg';
+                if(_pricing!=null&&_route!=null)_pricingFailed=_estimate(_pricing,_route!)==null;
+              });
+            },
+          )),
+        ],
       ]),
       const SizedBox(height:8),
       TextField(controller:_weightController,enabled:!_parcelLocked,
@@ -777,6 +788,31 @@ class _DeligoHomeState extends State<DeligoHome> {
 
   void _openAccount()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>DeligoAccountPage(language:_language)));
   void _openServices()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>SpecialServicesPage(language:_language,role:'rider')));
+  Widget _flowBookingBar(){
+    final route=_route;
+    final canCalculate=widget.apiKey.trim().isNotEmpty&&_pickupPoint!=null&&_destinationPoint!=null&&
+      !_calculatingRoute&&!_savingRide&&_savedRide==null;
+    final canConfirm=route!=null&&!_savingRide&&!_pricingFailed&&_parcelValid&&_estimate(_pricing,route)!=null;
+    final needsQuote=route==null||_pricingFailed;
+    final label=needsQuote?(_calculatingRoute?t('calculating'):t('calculate')):
+      _savingRide?t('savingTestRide'):_parcel?tr('تأكيد طلب الطرد','Commander le colis','Confirm parcel'):
+        tr('تأكيد الرحلة','Confirmer la course','Confirm ride');
+    return Material(color:Colors.white,elevation:4,child:SafeArea(top:false,child:Padding(
+      padding:const EdgeInsets.fromLTRB(14,8,14,10),
+      child:FilledButton(
+        key:ValueKey(needsQuote?'calculate-route':'save-test-ride'),
+        onPressed:needsQuote?(canCalculate?_calculateRoute:null):(canConfirm?_saveTestRide:null),
+        child:Row(children:[
+          if(_calculatingRoute||_savingRide)const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2))
+          else const Icon(Icons.arrow_forward_rounded),
+          const SizedBox(width:10),
+          Expanded(child:Text(label,maxLines:2,overflow:TextOverflow.ellipsis)),
+          if(route!=null&&!needsQuote)Text(_fareText(route),style:const TextStyle(fontWeight:FontWeight.w800)),
+        ]),
+      ),
+    )));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -798,8 +834,8 @@ class _DeligoHomeState extends State<DeligoHome> {
           DeligoLanguageTile(language:_language,onChanged:(v)=>setState(()=>_language=v)),
           if(widget.authenticated)DeligoMenuItem(icon:Icons.logout_rounded,title:t('logout'),onTap:_signingOut||_savingRide?null:(){Navigator.of(drawerContext).pop();_signOut();}),
         ])),
-        bottomNavigationBar: widget.authenticated?Material(
-          color:const Color(0xFFF8FCFE),elevation:5,
+        bottomNavigationBar: widget.authenticated&&_homeTab==0&&_bookingVisible&&_savedRide==null?_flowBookingBar():widget.authenticated?Material(
+          color:Colors.white,elevation:3,
           borderRadius:const BorderRadius.vertical(top:Radius.circular(24)),
           clipBehavior:Clip.antiAlias,child:SafeArea(top:false,child:Row(children:[
             Expanded(child:MarketNavCell(label:tr('الرئيسية','Accueil','Home'),icon:Icons.home_outlined,active:_homeTab==0,onTap:_showHome)),
@@ -808,7 +844,7 @@ class _DeligoHomeState extends State<DeligoHome> {
             Expanded(child:MarketNavCell(label:tr('حسابي','Compte','Account'),icon:Icons.person_outline,active:false,onTap:_openAccount)),
           ]))):null,
         appBar: AppBar(
-          backgroundColor: widget.authenticated&&_homeTab==0&&!_bookingVisible?const Color(0xFFDBF0FA):marketSky,surfaceTintColor: Colors.transparent,
+          backgroundColor: marketSky,surfaceTintColor: Colors.transparent,
           leading:widget.authenticated&&_homeTab==0&&_bookingVisible?BackButton(onPressed:_showHome):null,
           title:widget.authenticated&&(_homeTab==1||_bookingVisible)
             ?Text(_homeTab==1?tr('نشاطي','Activité','Activity'):_parcel?tr('إرسال طرد','Envoyer un colis','Send a parcel'):
@@ -834,6 +870,9 @@ class _DeligoHomeState extends State<DeligoHome> {
             onErrands:_bookingLocked?null:()=>_openSpecial('errands'),onReserve:_bookingLocked?null:()=>_openSpecial('hourly'),
             onAll:_openServices,onHome:()=>_openFavorite('home'),onWork:()=>_openFavorite('work'),
             homeLabel:_homePlaces['home']?.label,workLabel:_homePlaces['work']?.label,
+            pickupLabel:_pickupPoint==null?null:_pickup.text,
+            mapPreview:_homeTab==0&&!_bookingVisible&&widget.apiKey.trim().isNotEmpty
+              ?FlowMapPreview(language:_language,onOpen:()=>_openBooking(false),apiKey:widget.apiKey,point:_pickupPoint):null,
           ))else const SizedBox.shrink(),
           SafeArea(
           child: Scrollbar(
@@ -896,9 +935,6 @@ class _DeligoHomeState extends State<DeligoHome> {
                       if(_parcel)...[const SizedBox(height:16),_parcelInputs()],
                       const SizedBox(height: 26),
                       ],
-                      if(widget.authenticated&&_parcel)Padding(
-                        padding:const EdgeInsets.fromLTRB(16,4,16,8),
-                        child:Image.asset('assets/deligo_launch/parcel.png',height:128,fit:BoxFit.contain)),
                       RideMap(
                         immersive:widget.authenticated,
                         autoLocate: widget.authenticated && _savedRide == null,
@@ -930,7 +966,7 @@ class _DeligoHomeState extends State<DeligoHome> {
                         child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
                       if (widget.apiKey.trim().isNotEmpty) ...[
                         const SizedBox(height: 14),
-                        FilledButton.icon(
+                        if(!widget.authenticated)FilledButton.icon(
                           key: const ValueKey('calculate-route'),
                           onPressed: _pickupPoint != null && _destinationPoint != null && !_calculatingRoute && !_savingRide && _savedRide == null
                               ? _calculateRoute : null,
@@ -943,8 +979,8 @@ class _DeligoHomeState extends State<DeligoHome> {
                           label: Text(_calculatingRoute ? t('calculating') : t('calculate')),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(52),
-                            backgroundColor:widget.authenticated?const Color(0xFF20E3B0):null,
-                            foregroundColor:widget.authenticated?deligoInk:null,
+                            backgroundColor:widget.authenticated?deligoGreen:null,
+                            foregroundColor:widget.authenticated?Colors.white:null,
                             shape:widget.authenticated?RoundedRectangleBorder(borderRadius:BorderRadius.circular(20)):null,
                           ),
                         ),
@@ -971,20 +1007,7 @@ class _DeligoHomeState extends State<DeligoHome> {
                           if (widget.authenticated) ...[
                             const SizedBox(height: 12),
                             if (_savedRide != null)
-                              _savedRideCard(_savedRide!)
-                            else
-                              FilledButton.icon(
-                                key: const ValueKey('save-test-ride'),
-                                onPressed: _savingRide || _pricingFailed || !_parcelValid || _estimate(_pricing,_route!)==null ? null : _saveTestRide,
-                                icon: _savingRide
-                                    ? const SizedBox(
-                                        width: 18, height: 18,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
-                                      )
-                                    : const Icon(Icons.send_outlined),
-                                label: Text(_savingRide ? t('savingTestRide') : _parcel?tr('تأكيد طلب الطرد','Commander le colis','Confirm parcel'):tr('تأكيد الرحلة','Confirmer la course','Confirm ride')),
-                                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56),backgroundColor:const Color(0xFF20E3B0),foregroundColor:deligoInk,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20))),
-                              ),
+                              _savedRideCard(_savedRide!),
                             if (_rideSaveFailed)
                               Padding(
                                 padding: const EdgeInsets.only(top: 8),

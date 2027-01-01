@@ -749,6 +749,11 @@ class _DeligoPartnerWorkspaceState extends State<DeligoPartnerWorkspace> {
         selected: _stockOnly,
         onSelected: (v) => setState(() => _stockOnly = v),
       ),
+      LayoutBuilder(builder:(context,c){
+        final visible=_items.where((i)=>
+          (!_stockOnly||i['available']==true&&i['admin_enabled']==true)&&
+          "${i['name']} ${i['description']}".toLowerCase().contains(_menuSearch.text.trim().toLowerCase())).toList();
+        if(c.maxWidth<820)return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       for (final i in _items.where(
         (i) =>
             (!_stockOnly ||
@@ -838,6 +843,45 @@ class _DeligoPartnerWorkspaceState extends State<DeligoPartnerWorkspace> {
             ],
           ),
         ),
+        ]);
+        return Card(clipBehavior:Clip.antiAlias,child:SingleChildScrollView(scrollDirection:Axis.horizontal,
+          child:ConstrainedBox(constraints:BoxConstraints(minWidth:c.maxWidth),child:DataTable(
+            headingRowColor:const WidgetStatePropertyAll(Color(0xFFDCEFE5)),
+            headingTextStyle:const TextStyle(color:deligoInk,fontWeight:FontWeight.w800),
+            dataRowMinHeight:76,dataRowMaxHeight:96,columnSpacing:18,
+            columns:[
+              DataColumn(label:Text(t('الوجبة','Article','Item'))),
+              DataColumn(label:Text(t('السعر','Prix','Price'))),
+              DataColumn(label:Text(t('التوفر','Disponibilité','Availability'))),
+              DataColumn(label:Text(t('الإجراءات','Actions','Actions'))),
+            ],
+            rows:[for(final i in visible)DataRow(cells:[
+              DataCell(SizedBox(width:260,child:Row(children:[
+                FoodPhoto(target:i['id'],version:i['photo_version'],width:62,height:56),
+                const SizedBox(width:10),Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,
+                  crossAxisAlignment:CrossAxisAlignment.start,children:[
+                    Text(_str(i,'name'),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontWeight:FontWeight.w800)),
+                    Text(_str(i,'description'),maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:deligoMuted,fontSize:12)),
+                  ])),
+              ]))),
+              DataCell(Text("${i['price_dzd']} DA",style:const TextStyle(fontWeight:FontWeight.w800))),
+              DataCell(Row(mainAxisSize:MainAxisSize.min,children:[
+                Switch(value:i['available']==true,onChanged:canEdit?(v)=>_availability(i,v):null),
+                Text(i['admin_enabled']!=true?t('محجوبة','Bloqué','Blocked'):
+                  i['available']==true?t('متوفرة','Disponible','Available'):t('غير متوفرة','Indisponible','Unavailable'),
+                  style:TextStyle(color:i['admin_enabled']==true&&i['available']==true?deligoGreen:deligoMuted)),
+              ])),
+              DataCell(Row(mainAxisSize:MainAxisSize.min,children:[
+                OutlinedButton.icon(onPressed:canEdit?()=>_editItem(i):null,icon:const Icon(Icons.edit_outlined,size:17),
+                  label:Text(t('تعديل','Modifier','Edit'))),
+                IconButton(tooltip:t('الصور والعروض','Photos et offres','Photos & offers'),
+                  onPressed:_busy?null:()=>_showTools(FoodCatalogToolsPage(language:widget.language,partnerId:p['id'].toString(),
+                    admin:false,focusItemId:i['id'].toString())),icon:const Icon(Icons.more_horiz)),
+              ])),
+            ])],
+          )),
+        ));
+      }),
       _action(
         Icons.photo_library_outlined,
         t(
@@ -991,7 +1035,7 @@ class _DeligoPartnerWorkspaceState extends State<DeligoPartnerWorkspace> {
               SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Deligo Partner',
+                  'Deligo Flow',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 20,
@@ -1001,23 +1045,31 @@ class _DeligoPartnerWorkspaceState extends State<DeligoPartnerWorkspace> {
               ),
             ],
           ),
-          const SizedBox(height: 26),
+          const SizedBox(height: 18),
+          if(_partner!=null)Container(padding:const EdgeInsets.all(10),
+            decoration:BoxDecoration(color:const Color(0xFF194441),borderRadius:BorderRadius.circular(12)),
+            child:Row(children:[
+              const Icon(Icons.storefront_outlined,color:deligoEmerald),const SizedBox(width:9),
+              Expanded(child:Text(_str(_partner!,'name'),maxLines:2,overflow:TextOverflow.ellipsis,
+                style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w700))),
+            ])),
+          const SizedBox(height: 14),
           for (var index = 0; index < _destinations.length; index++)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Material(
-                color: index == _tab ? deligoEmerald : Colors.transparent,
+                color: index == _tab ? const Color(0xFF12694E) : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
                 child: ListTile(
                   key: ValueKey('partner-tab-$index'),
                   leading: Icon(
                     _destinations[index].icon,
-                    color: index == _tab ? deligoMidnight : Colors.white70,
+                    color: index == _tab ? Colors.white : Colors.white70,
                   ),
                   title: Text(
                     _destinations[index].label,
                     style: TextStyle(
-                      color: index == _tab ? deligoMidnight : Colors.white,
+                      color: Colors.white,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -1200,13 +1252,27 @@ class _DeligoPartnerWorkspaceState extends State<DeligoPartnerWorkspace> {
                                 _overview(p, approved, canEdit)
                               else if (_tab == 1)
                                 _menu(p, canEdit)
-                              else if (_tab == 2)
+                              else if (_tab == 2)...[
+                                Card(child:SwitchListTile(
+                                  title:Text(_str(p,'name'),style:const TextStyle(fontWeight:FontWeight.w800)),
+                                  subtitle:Text(p['accepting_orders']==true?t('مفتوح للطلبات','Ouvert aux commandes','Open for orders'):
+                                    t('مغلق للطلبات','Fermé aux commandes','Closed for orders')),
+                                  value:p['accepting_orders']==true,
+                                  onChanged:!approved||_busy||_failed?null:(v){
+                                    if(v&&_availableCount==0){
+                                      setState(()=>_message=_result(widget.language,'menu_required'));
+                                      _selectTab(1);return;
+                                    }
+                                    _mutate('deligo_partner_set_open',{'p_expected':p['revision'],'p_open':v});
+                                  },
+                                )),
                                 FoodOrdersPage(
                                   key: const ValueKey('partner-orders'),
                                   language: widget.language,
                                   role: 'partner',
                                   embedded: true,
-                                )
+                                ),
+                              ]
                               else if (_tab == 3)
                                 DeligoPlatformOverview(
                                   key: const ValueKey('partner-earnings'),
