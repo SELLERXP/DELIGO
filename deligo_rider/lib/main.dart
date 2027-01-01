@@ -799,14 +799,16 @@ class _DeligoHomeState extends State<DeligoHome> {
           if(widget.authenticated)DeligoMenuItem(icon:Icons.logout_rounded,title:t('logout'),onTap:_signingOut||_savingRide?null:(){Navigator.of(drawerContext).pop();_signOut();}),
         ])),
         bottomNavigationBar: widget.authenticated?Material(
-          color:Colors.white,child:SafeArea(top:false,child:Row(children:[
+          color:const Color(0xFFF8FCFE),elevation:5,
+          borderRadius:const BorderRadius.vertical(top:Radius.circular(24)),
+          clipBehavior:Clip.antiAlias,child:SafeArea(top:false,child:Row(children:[
             Expanded(child:MarketNavCell(label:tr('الرئيسية','Accueil','Home'),icon:Icons.home_outlined,active:_homeTab==0,onTap:_showHome)),
             Expanded(child:MarketNavCell(label:tr('نشاطي','Activité','Activity'),icon:Icons.history_rounded,active:_homeTab==1,onTap:()=>setState(()=>_homeTab=1))),
             Expanded(child:NotificationBell(role:'rider',language:_language,navLabel:tr('إشعارات','Notifications','Notices'))),
             Expanded(child:MarketNavCell(label:tr('حسابي','Compte','Account'),icon:Icons.person_outline,active:false,onTap:_openAccount)),
           ]))):null,
         appBar: AppBar(
-          backgroundColor: const Color(0xFFF1F8FB),surfaceTintColor: Colors.transparent,
+          backgroundColor: widget.authenticated&&_homeTab==0&&!_bookingVisible?const Color(0xFFDBF0FA):marketSky,surfaceTintColor: Colors.transparent,
           leading:widget.authenticated&&_homeTab==0&&_bookingVisible?BackButton(onPressed:_showHome):null,
           title:widget.authenticated&&(_homeTab==1||_bookingVisible)
             ?Text(_homeTab==1?tr('نشاطي','Activité','Activity'):_parcel?tr('إرسال طرد','Envoyer un colis','Send a parcel'):
@@ -814,7 +816,7 @@ class _DeligoHomeState extends State<DeligoHome> {
                 style:const TextStyle(fontWeight:FontWeight.w800))
             :const DeligoBrandTitle(),
           actions:[
-            if(widget.authenticated)IconButton(onPressed:_openAccount,tooltip:tr('حسابي','Mon compte','My account'),icon:const Icon(Icons.person_outline)),
+            if(widget.authenticated)IconButton(onPressed:_openAccount,tooltip:tr('حسابي','Mon compte','My account'),icon:const CircleAvatar(radius:18,backgroundColor:Colors.white,foregroundColor:deligoGreen,child:Icon(Icons.person_outline_rounded,size:23))),
             if(widget.authenticated)PushTestButton(language:_language,role:'rider',showControl:false),
             if(!widget.authenticated)PopupMenuButton<int>(
               tooltip:t('language'),icon:const Icon(Icons.language_rounded,color:_green),
@@ -941,6 +943,9 @@ class _DeligoHomeState extends State<DeligoHome> {
                           label: Text(_calculatingRoute ? t('calculating') : t('calculate')),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(52),
+                            backgroundColor:widget.authenticated?const Color(0xFF20E3B0):null,
+                            foregroundColor:widget.authenticated?deligoInk:null,
+                            shape:widget.authenticated?RoundedRectangleBorder(borderRadius:BorderRadius.circular(20)):null,
                           ),
                         ),
                         if (_pickupPoint == null || _destinationPoint == null)
@@ -978,7 +983,7 @@ class _DeligoHomeState extends State<DeligoHome> {
                                       )
                                     : const Icon(Icons.send_outlined),
                                 label: Text(_savingRide ? t('savingTestRide') : _parcel?tr('تأكيد طلب الطرد','Commander le colis','Confirm parcel'):tr('تأكيد الرحلة','Confirmer la course','Confirm ride')),
-                                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56),backgroundColor:const Color(0xFF20E3B0),foregroundColor:deligoInk,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20))),
                               ),
                             if (_rideSaveFailed)
                               Padding(

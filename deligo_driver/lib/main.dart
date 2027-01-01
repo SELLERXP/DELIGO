@@ -596,7 +596,8 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
         Center(child:Container(width:44,height:5,decoration:BoxDecoration(color:const Color(0xFF98A2B3),borderRadius:BorderRadius.circular(8)))),
         const SizedBox(height:17),
         Row(children:[
-          Icon(ride.isFood?Icons.restaurant_outlined:ride.isParcel?Icons.inventory_2_outlined:Icons.directions_car_outlined,color:deligoEmerald,size:30),
+          Image.asset('assets/deligo_launch/${ride.isFood?'food':ride.isParcel?'parcel':'ride'}.png',width:64,height:48,fit:BoxFit.contain,
+            errorBuilder:(_,error,stack)=>Icon(ride.isFood?Icons.restaurant_outlined:ride.isParcel?Icons.inventory_2_outlined:Icons.directions_car_outlined,color:deligoEmerald,size:30)),
           const SizedBox(width:10),Expanded(child:Text(title,style:const TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w700))),
           Text('${ride.fareDzd} DA',textDirection:TextDirection.ltr,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w800,fontSize:25)),
         ]),
@@ -663,7 +664,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
     return Directionality(
       textDirection: _language == 0 ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        backgroundColor:s?.approved==true?deligoMidnight:deligoPaper,
+        backgroundColor:s?.approved==true?const Color(0xFF061526):deligoPaper,
         drawer: Builder(builder:(drawerContext)=>DeligoPremiumDrawer(language:_language,driver:true,children:[
           DeligoMenuItem(icon:Icons.home_outlined,title:tr('الرئيسية','Accueil','Home'),onTap:(){Navigator.of(drawerContext).pop();setState(()=>_driverTab=0);}),
           DeligoMenuItem(icon:Icons.person_outline,title:tr('حسابي','Mon compte','My account'),onTap:(){Navigator.of(drawerContext).pop();Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>DeligoAccountPage(language:_language)));}),
@@ -682,7 +683,7 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
           DeligoMenuItem(icon:Icons.logout_rounded,title:tr('خروج','Déconnexion','Sign out'),onTap:_busy?null:(){Navigator.of(drawerContext).pop();_signOut();}),
         ])),
         appBar: AppBar(
-          backgroundColor:s?.approved==true?deligoMidnight:Colors.white,
+          backgroundColor:s?.approved==true?const Color(0xFF061526):Colors.white,
           foregroundColor:s?.approved==true?Colors.white:deligoInk,
           title: DeligoBrandTitle(driver:true,onDark:s?.approved==true),
           actions: [
@@ -692,14 +693,16 @@ class _DriverHomeState extends State<DriverHome> with WidgetsBindingObserver {
             const SizedBox(width: 8),
           ],
         ),
-        bottomNavigationBar:s?.approved==true?Theme(data:deligoTheme(driver:true,brightness:Brightness.dark),child:NavigationBar(
+        bottomNavigationBar:s?.approved==true?Theme(data:deligoTheme(driver:true,brightness:Brightness.dark),child:ClipRRect(
+          borderRadius:const BorderRadius.vertical(top:Radius.circular(24)),child:NavigationBar(
+          backgroundColor:const Color(0xFF10243A),indicatorColor:const Color(0xFF154F49),height:68,
           selectedIndex:_driverTab,onDestinationSelected:(v){if(v==3){_accountPage();}else{setState(()=>_driverTab=v);}},
           destinations:[
             NavigationDestination(icon:const Icon(Icons.home_outlined),label:tr('الرئيسية','Accueil','Home')),
             NavigationDestination(icon:const Icon(Icons.directions_car_outlined),label:tr('الطلبات','Courses','Orders')),
             NavigationDestination(icon:const Icon(Icons.bar_chart_rounded),label:tr('الأرباح','Revenus','Earnings')),
             NavigationDestination(icon:const Icon(Icons.person_outline),label:tr('حسابي','Compte','Account')),
-          ])):null,
+          ]))):null,
         body: IndexedStack(index:s?.approved==true?_driverTab:1,children:[
           if(s!=null&&s.approved)SafeArea(child:DriverMarketHome(
             key:ValueKey('driver-services-${Supabase.instance.client.auth.currentUser?.id}'),

@@ -6,8 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 // These constants match the version in each app's pubspec.yaml.
-const deligoBuildNumber = 3;
-const deligoAppVersion = '1.2.0';
+const deligoBuildNumber = 4;
+const deligoAppVersion = '1.2.1';
 const deligoVersionManifest = 'https://deligo-dz.pages.dev/downloads.json';
 const deligoDownloadCenter = 'https://deligo-dz.pages.dev/downloads/';
 
