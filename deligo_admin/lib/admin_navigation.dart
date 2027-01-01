@@ -22,13 +22,13 @@ class _DeligoAdminNavigationState extends State<DeligoAdminNavigation>{
   @override void dispose(){_scroll.dispose();_search.dispose();super.dispose();}
   void _filter(String s){setState(()=>_query=s.trim().toLowerCase());if(_scroll.hasClients)_scroll.jumpTo(0);}
   Widget _tile(DeligoAdminNavItem item)=>Padding(padding:const EdgeInsets.symmetric(vertical:2),child:Material(
-    color:item.selected?deligoEmerald:Colors.transparent,borderRadius:BorderRadius.circular(10),
+    color:item.selected?const Color(0xFF12694E):Colors.transparent,borderRadius:BorderRadius.circular(10),
     child:ListTile(
       onTap:item.onTap,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(10)),
       minTileHeight:48,contentPadding:const EdgeInsetsDirectional.fromSTEB(10,0,8,0),horizontalTitleGap:10,
-      leading:Icon(item.icon,size:21,color:item.selected?deligoMidnight:const Color(0xFFC7D4DE)),
-      title:Text(item.label,style:TextStyle(fontSize:13,fontWeight:item.selected?FontWeight.w800:FontWeight.w500,color:item.selected?deligoMidnight:Colors.white),maxLines:2,overflow:TextOverflow.ellipsis),
-      selected:item.selected,selectedColor:deligoMidnight,
+      leading:Icon(item.icon,size:21,color:item.selected?Colors.white:const Color(0xFFC7D4DE)),
+      title:Text(item.label,style:TextStyle(fontSize:13,fontWeight:item.selected?FontWeight.w800:FontWeight.w500,color:Colors.white),maxLines:2,overflow:TextOverflow.ellipsis),
+      selected:item.selected,selectedColor:Colors.white,
     ),
   ));
   @override Widget build(BuildContext context){
@@ -46,18 +46,18 @@ class _DeligoAdminNavigationState extends State<DeligoAdminNavigation>{
       padding:const EdgeInsets.fromLTRB(12,16,12,12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
         const Padding(padding:EdgeInsetsDirectional.fromSTEB(7,4,7,15),child:Row(children:[
           DeligoMark(size:38,onDark:true),SizedBox(width:9),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text('Deligo',style:TextStyle(color:Colors.white,fontSize:23,fontWeight:FontWeight.w800)),
+            Text('Deligo Flow',style:TextStyle(color:Colors.white,fontSize:23,fontWeight:FontWeight.w800)),
             Text('Admin',style:TextStyle(color:Color(0xFFB9C7D6),fontSize:12)),
           ]))
         ])),
         TextField(controller:_search,onChanged:_filter,style:const TextStyle(color:Colors.white,fontSize:13),
-          decoration:InputDecoration(isDense:true,filled:true,fillColor:const Color(0xFF18243A),
+          decoration:InputDecoration(isDense:true,filled:true,fillColor:const Color(0xFF194441),
             hintText:t('ابحث في الأقسام','Rechercher','Find a section'),hintStyle:const TextStyle(color:Color(0xFFC7D4DE),fontSize:12),
             prefixIcon:const Icon(Icons.search,color:Color(0xFFC7D4DE),size:18),
             suffixIcon:_query.isEmpty?null:IconButton(onPressed:(){_search.clear();_filter('');},icon:const Icon(Icons.close,color:Colors.white,size:16)),
             border:OutlineInputBorder(borderRadius:BorderRadius.circular(10),borderSide:BorderSide.none))),
         const SizedBox(height:12),
-        Expanded(child:ScrollbarTheme(data:const ScrollbarThemeData(thumbColor:WidgetStatePropertyAll(Color(0xFF83C8B4)),trackColor:WidgetStatePropertyAll(Color(0xFF18243A))),
+        Expanded(child:ScrollbarTheme(data:const ScrollbarThemeData(thumbColor:WidgetStatePropertyAll(Color(0xFF83C8B4)),trackColor:WidgetStatePropertyAll(Color(0xFF194441))),
           child:Scrollbar(controller:_scroll,thumbVisibility:true,interactive:true,thickness:7,radius:const Radius.circular(5),
             child:ScrollConfiguration(behavior:ScrollConfiguration.of(context).copyWith(scrollbars:false),
               child:ListView(controller:_scroll,primary:false,padding:const EdgeInsetsDirectional.only(end:10),children:[

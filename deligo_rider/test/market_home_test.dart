@@ -24,6 +24,8 @@ void main(){
       expect(find.byKey(const ValueKey('market-skyline')),findsOneWidget);
       final tiles=tester.widgetList<MarketTile>(find.byType(MarketTile)).toList();
       expect(tiles.map((tile)=>tile.asset),['ride','food','parcel','interwilaya','errands','reserve']);
+      await tester.ensureVisible(find.byKey(const ValueKey('market-skyline')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('market-skyline')));
       expect(selected,'ride');
       final parcel=find.text(marketText(language,'طرود','Colis','Parcel'));

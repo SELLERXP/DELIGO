@@ -1,10 +1,13 @@
 name: Deligo checks and test builds
 on:
   push:
-    branches: [main]
+    branches: [main, design/deligo-flow]
     paths:
       - 'deligo_rider/**'
       - 'deligo_driver/**'
+      - 'deligo_admin/**'
+      - 'deligo_partner/**'
+      - '.github/workflows/deligo-step46.yml'
   workflow_dispatch:
     inputs:
       build_web:
@@ -72,20 +75,20 @@ jobs:
           pathlib.Path(os.environ['RUNNER_TEMP'],'deligo-public.json').write_text(json.dumps(out))
           PY
       - name: Build Admin and Partner
-        if: inputs.build_web
+        if: github.ref == 'refs/heads/design/deligo-flow' || inputs.build_web
         run: |
           set -euo pipefail
           for app in deligo_admin deligo_partner; do
             (cd "$app"; flutter build web --release --no-web-resources-cdn --dart-define-from-file="$RUNNER_TEMP/deligo-public.json")
           done
       - uses: actions/upload-artifact@v4
-        if: inputs.build_web
+        if: github.ref == 'refs/heads/design/deligo-flow' || inputs.build_web
         with:
           name: Deligo-Admin-Web
           path: deligo_admin/build/web/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
-        if: inputs.build_web
+        if: github.ref == 'refs/heads/design/deligo-flow' || inputs.build_web
         with:
           name: Deligo-Partner-Web
           path: deligo_partner/build/web/
@@ -121,11 +124,11 @@ jobs:
           if-no-files-found: error
 
       - name: Build independent Partner ARM64 test APK
-        if: inputs.build_partner_android
+        if: github.ref == 'refs/heads/design/deligo-flow' || inputs.build_partner_android
         working-directory: deligo_partner
         run: flutter build apk --release --target-platform android-arm64 --split-per-abi --no-pub --dart-define-from-file="$RUNNER_TEMP/deligo-public.json"
       - uses: actions/upload-artifact@v4
-        if: inputs.build_partner_android
+        if: github.ref == 'refs/heads/design/deligo-flow' || inputs.build_partner_android
         with:
           name: Deligo-Partner-ARM64-Test-APK
           path: deligo_partner/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk

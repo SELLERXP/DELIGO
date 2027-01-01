@@ -50,8 +50,10 @@ class DriverMarketHome extends StatefulWidget {
     required this.onErrands,
     required this.onRequests,
     this.fetchEligibility,
+    this.mapPreview,
   });
   final int language;
+  final Widget? mapPreview;
   final bool available, busy;
   final Future<dynamic> Function(String name)? fetchEligibility;
   final VoidCallback onAvailability,
@@ -118,113 +120,27 @@ class _DriverMarketHomeState extends State<DriverMarketHome> {
   }
 
   Widget _row(
-    String asset,
-    String title,
-    String subtitle,
-    String status,
-    IconData icon,
-    VoidCallback action,
-    bool eligible,
-  ) => Padding(
-    padding: const EdgeInsets.only(bottom: 7),
-    child: Material(
-      color: const Color(0xFF13263A),
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: Ink(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF20344A), Color(0xFF112135)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFF33485E)),
-        ),
-        child: InkWell(
-          onTap: action,
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            child: Row(
-              children: [
-                Image.asset(
-                  'assets/deligo_launch/$asset.${asset == 'errands' ? 'webp' : 'png'}',
-                  width: 88,
-                  height: 62,
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                  errorBuilder: (_, error, stack) => SizedBox(
-                    width: 88,
-                    height: 62,
-                    child: Icon(icon, color: deligoEmerald, size: 38),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          height: 1.15,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        subtitle,
-                        style: const TextStyle(
-                          color: Color(0xFFD0DFEC),
-                          fontSize: 12,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        status,
-                        style: TextStyle(
-                          color: eligible
-                              ? const Color(0xFF6CF5CF)
-                              : const Color(0xFFB4C5D7),
-                          fontWeight: FontWeight.w600,
-                          fontSize: 11,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Container(
-                  width: 31,
-                  height: 31,
-                  decoration: BoxDecoration(
-                    color: eligible
-                        ? const Color(0xFF0E514D)
-                        : const Color(0xFF2C4056),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(
-                    eligible
-                        ? Icons.check_rounded
-                        : Icons.chevron_right_rounded,
-                    color: eligible ? const Color(0xFF70F9D4) : Colors.white70,
-                    size: 22,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    String asset, String title, String subtitle, String status,
+    IconData icon, VoidCallback action, bool eligible,
+  ) => Padding(padding:const EdgeInsets.only(bottom:7),
+    child:Material(color:const Color(0xFF153A39),clipBehavior:Clip.antiAlias,
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14),
+        side:const BorderSide(color:Color(0xFF28504D))),
+      child:InkWell(onTap:action,child:Padding(padding:const EdgeInsets.all(12),child:Row(children:[
+        Container(width:42,height:42,decoration:BoxDecoration(color:const Color(0xFF21514B),
+          borderRadius:BorderRadius.circular(13)),child:Icon(icon,color:eligible?deligoEmerald:Colors.white70,size:25)),
+        const SizedBox(width:12),
+        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(title,style:const TextStyle(color:Colors.white,fontSize:16,fontWeight:FontWeight.w800)),
+          Text(subtitle,style:const TextStyle(color:Color(0xFFC2D8D2),fontSize:12)),
+          Text(status,style:TextStyle(color:eligible?deligoEmerald:Colors.white70,fontSize:11,fontWeight:FontWeight.w600)),
+        ])),
+        const SizedBox(width:4),
+        Icon(eligible?Icons.check_circle_rounded:Icons.chevron_right_rounded,color:eligible?deligoEmerald:Colors.white70,size:23),
+      ]))),
     ),
   );
+
   Widget _base(
     String code,
     String asset,
@@ -268,7 +184,7 @@ class _DriverMarketHomeState extends State<DriverMarketHome> {
     return DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF061526), Color(0xFF0A1C30), Color(0xFF071525)],
+          colors: [Color(0xFF071F22), Color(0xFF092D2B), Color(0xFF071F22)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -353,6 +269,9 @@ class _DriverMarketHomeState extends State<DriverMarketHome> {
                         ),
                       ],
                     ),
+                    if(widget.mapPreview!=null)...[
+                      const SizedBox(height:6),widget.mapPreview!,const SizedBox(height:14),
+                    ],
                     if (_loading)
                       const LinearProgressIndicator(color: deligoEmerald),
                     const SizedBox(height: 3),
@@ -447,13 +366,13 @@ class _DriverMarketHomeState extends State<DriverMarketHome> {
                     Material(
                       borderRadius: BorderRadius.circular(21),
                       clipBehavior: Clip.antiAlias,
-                      color: const Color(0xFF21E3B5),
+                      color: const Color(0xFF10DFA1),
                       child: Ink(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: widget.busy
                                 ? const [Color(0xFF577A7A), Color(0xFF426565)]
-                                : const [Color(0xFF72F6D5), Color(0xFF16DCA9)],
+                                : const [Color(0xFF10DFA1), Color(0xFF10DFA1)],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),

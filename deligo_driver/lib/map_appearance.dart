@@ -84,12 +84,13 @@ Widget deligoTileLayer({
   required String packageName,
   required VoidCallback onError,
   bool bright = false,
+  DeligoMapStyle? preferredStyle,
   int revision = 0,
   ValueChanged<String>? onDiagnostic,
 }) => ValueListenableBuilder<DeligoMapStyle?>(
   valueListenable: deligoSelectedMapStyle,
   builder: (context, selected, _) {
-    final selection=selected ?? (bright?DeligoMapStyle.bright:DeligoMapStyle.liberty);
+    final selection=selected ?? preferredStyle ?? (bright?DeligoMapStyle.bright:DeligoMapStyle.liberty);
     final testScope=context.dependOnInheritedWidgetOfExactType<DeligoMapLoaderScope>();
     return _DeligoVectorLayer(
       key: ValueKey('openfreemap-${selection.name}-$revision'),
@@ -227,12 +228,14 @@ class DeligoMapAttribution extends StatelessWidget {
     super.key,
     this.language = 0,
     this.bright = false,
+    this.preferredStyle,
     this.diagnostic,
     this.onRetry,
     this.onToggleStyle,
   });
   final int language;
   final bool bright;
+  final DeligoMapStyle? preferredStyle;
   final String? diagnostic;
   final VoidCallback? onRetry, onToggleStyle;
   String tr(String ar, String fr, String en) =>
@@ -282,7 +285,7 @@ class DeligoMapAttribution extends StatelessWidget {
                     valueListenable:deligoSelectedMapStyle,
                     builder:(context,selected,_)=>PopupMenuButton<DeligoMapStyle>(
                       tooltip:tr('اختر نمط الخريطة','Choisir la carte','Choose map style'),
-                      initialValue:selected ?? (bright?DeligoMapStyle.bright:DeligoMapStyle.liberty),
+                      initialValue:selected ?? preferredStyle ?? (bright?DeligoMapStyle.bright:DeligoMapStyle.liberty),
                       onSelected:(value){
                         if(deligoSelectedMapStyle.value==value)return;
                         deligoSelectedMapStyle.value=value;
@@ -299,7 +302,7 @@ class DeligoMapAttribution extends StatelessWidget {
                         child:Row(mainAxisSize:MainAxisSize.min,children:[
                           const Icon(Icons.layers_outlined,size:20,color:Color(0xFF075443)),
                           const SizedBox(width:6),
-                          Text(deligoMapStyleName(selected??(bright?DeligoMapStyle.bright:DeligoMapStyle.liberty),language),
+                          Text(deligoMapStyleName(selected??preferredStyle??(bright?DeligoMapStyle.bright:DeligoMapStyle.liberty),language),
                             style:const TextStyle(fontSize:12,color:Color(0xFF075443),fontWeight:FontWeight.w700)),
                           const Icon(Icons.expand_more,size:18),
                         ])),

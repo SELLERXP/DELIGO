@@ -8,81 +8,56 @@ String marketText(int l, String a, String f, String e) => l == 0
     ? f
     : e;
 
-const marketSky = Color(0xFFE8F4FA);
-const _marketCard = Color(0xFFF9FCFE);
+const marketSky = Color(0xFFF6F5F0);
+const _marketCard = Colors.white;
 
+/// The tile's tap target is the entire surface, not only its illustration.
 class MarketTile extends StatelessWidget {
-  const MarketTile({
-    super.key,
-    required this.label,
-    required this.icon,
-    this.asset,
-    required this.onTap,
-  });
-  final String label;
+  const MarketTile({super.key, required this.label, required this.icon,
+    this.asset, required this.onTap, this.subtitle = '', this.featured = false,
+    this.compact = false});
+  final String label, subtitle;
   final String? asset;
   final IconData icon;
   final VoidCallback? onTap;
-
+  final bool featured, compact;
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(21),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x12355B78),
-          blurRadius: 11,
-          offset: Offset(0, 4),
-        ),
-      ],
-    ),
-    child: Material(
-      color: _marketCard,
+  Widget build(BuildContext context) {
+    final ink = featured ? Colors.white : deligoInk;
+    final image = asset == null ? Icon(icon, color: ink, size: 42) :
+      Image.asset('assets/deligo_launch/$asset.${asset == 'errands' || asset == 'reserve' ? 'webp' : 'png'}',
+        fit: BoxFit.contain, excludeFromSemantics: true,
+        errorBuilder: (_, error, stack) => Icon(icon, color: ink, size: 42));
+    return Material(
+      color: featured ? deligoGreen : _marketCard,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(21),
-        side: const BorderSide(color: Color(0xDFFFFFFF)),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Opacity(
-          opacity: onTap == null ? .55 : 1,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(9, 5, 9, 9),
-            child: Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: asset != null
-                        ? Image.asset(
-                            'assets/deligo_launch/$asset.${asset == 'errands' || asset == 'reserve' ? 'webp' : 'png'}',
-                            fit: BoxFit.contain,
-                            excludeFromSemantics: true,
-                            errorBuilder: (_, error, stack) =>
-                                Icon(icon, color: deligoGreen, size: 48),
-                          )
-                        : Icon(icon, size: 48, color: deligoGreen),
-                  ),
-                ),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    height: 1.1,
-                    fontWeight: FontWeight.w800,
-                    color: deligoInk,
-                  ),
-                ),
-              ],
-            ),
-          ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: featured ? deligoGreen : deligoLine)),
+      child: InkWell(onTap: onTap, child: Opacity(opacity: onTap == null ? .5 : 1,
+        child: Padding(padding: EdgeInsets.all(featured ? 14 : 11),
+          child: LayoutBuilder(builder: (context, c) {
+            final words = Column(mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(label, maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: ink, fontSize: featured ? 23 : 15, fontWeight: FontWeight.w800, height: 1.15)),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: featured ? const Color(0xFFD7F5E7) : deligoMuted, fontSize: 11, height: 1.2)),
+                ],
+              ]);
+            if (compact || c.maxWidth < 180) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                words, const SizedBox(height: 4), Expanded(child: Align(alignment: AlignmentDirectional.bottomEnd, child: image)),
+              ]);
+            }
+            return Row(children: [Expanded(flex: 5, child: words),
+              const SizedBox(width: 8), Expanded(flex: 5, child: image)]);
+          }),
         ),
-      ),
-    ),
-  );
+      )),
+    );
+  }
 }
 
 class RiderMarketHome extends StatelessWidget {
@@ -100,6 +75,8 @@ class RiderMarketHome extends StatelessWidget {
     required this.onWork,
     this.homeLabel,
     this.workLabel,
+    this.pickupLabel,
+    this.mapPreview,
   });
   final int language;
   final VoidCallback? onRide,
@@ -111,7 +88,8 @@ class RiderMarketHome extends StatelessWidget {
       onAll,
       onHome,
       onWork;
-  final String? homeLabel, workLabel;
+  final String? homeLabel, workLabel, pickupLabel;
+  final Widget? mapPreview;
   String t(String a, String f, String e) => marketText(language, a, f, e);
 
   Widget _place(
@@ -162,233 +140,92 @@ class RiderMarketHome extends StatelessWidget {
     ),
   );
 
-  Widget _hero() => Semantics(
-    button: onRide != null,
-    child: Material(
-      color: const Color(0xFFB7E5F8),
-      borderRadius: BorderRadius.circular(23),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const ValueKey('market-skyline'),
-        onTap: onRide,
-        child: SizedBox(
-          height: 124,
-          width: double.infinity,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(
-                'assets/deligo_launch/algiers.webp',
-                fit: BoxFit.cover,
-                alignment: Alignment.bottomCenter,
-                excludeFromSemantics: true,
-                errorBuilder: (_, error, stack) => const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [Color(0xFFC7EBFC), Color(0xFFDDF9F0)],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ),
-                  ),
-                ),
-              ),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xBFE6F6FD), Color(0x00E6F6FD)],
-                  ),
-                ),
-              ),
-              Align(
-                alignment: AlignmentDirectional.topStart,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(14, 13, 14, 0),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.search_rounded,
-                        color: deligoInk,
-                        size: 23,
-                      ),
-                      const SizedBox(width: 7),
-                      Flexible(
-                        child: Text(
-                          t('وين رايح اليوم؟', 'Où allez-vous ?', 'Where to?'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: deligoInk,
-                            fontSize: 21,
-                            fontWeight: FontWeight.w800,
-                            height: 1.12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+  Widget _hero() => Material(
+    color: Colors.white, borderRadius: BorderRadius.circular(16),
+    child: InkWell(key: const ValueKey('market-skyline'), onTap: onRide,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(border: Border.all(color: deligoLine),
+          borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          const Icon(Icons.search_rounded, size: 26, color: deligoGreen),
+          const SizedBox(width: 10),
+          Expanded(child: Text(t('وين رايح اليوم؟','Où allons-nous ?','Where to?'),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 17))),
+          const Icon(Icons.arrow_forward_rounded, color: deligoGreen),
+        ]),
       ),
     ),
   );
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        colors: [Color(0xFFDBF0FA), marketSky, Color(0xFFF0F7F8)],
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-      ),
-    ),
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final textScale = MediaQuery.textScalerOf(context).scale(17) / 17;
-        final tileHeight =
-            (constraints.maxHeight < 660 ? 111.0 : 123.0) +
-            (textScale > 1 ? (textScale - 1).clamp(0.0, 2.0) * 36 : 0);
-        return SingleChildScrollView(
-          key: const ValueKey('market-home-scroll'),
-          padding: const EdgeInsets.fromLTRB(14, 3, 14, 18),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _hero(),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          t('خدماتنا', 'Services', 'Services'),
-                          style: const TextStyle(
-                            fontSize: 28,
-                            height: 1.12,
-                            fontWeight: FontWeight.w800,
-                            color: deligoInk,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: onAll,
-                        child: Text(t('عرض الكل', 'Tout voir', 'See all')),
-                      ),
-                    ],
-                  ),
-                  GridView.count(
-                    primary: false,
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: EdgeInsets.zero,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    mainAxisExtent: tileHeight.toDouble(),
-                    children: [
-                      MarketTile(
-                        label: t('تنقل', 'Course', 'Ride'),
-                        icon: Icons.directions_car_outlined,
-                        asset: 'ride',
-                        onTap: onRide,
-                      ),
-                      MarketTile(
-                        label: t('وجبات', 'Repas', 'Food'),
-                        icon: Icons.restaurant_outlined,
-                        asset: 'food',
-                        onTap: onFood,
-                      ),
-                      MarketTile(
-                        label: t('طرود', 'Colis', 'Parcel'),
-                        icon: Icons.inventory_2_outlined,
-                        asset: 'parcel',
-                        onTap: onParcel,
-                      ),
-                      MarketTile(
-                        label: t('بين الولايات', 'Interwilaya', 'Intercity'),
-                        icon: Icons.airport_shuttle_outlined,
-                        asset: 'interwilaya',
-                        onTap: onIntercity,
-                      ),
-                      MarketTile(
-                        label: t('مشتريات', 'Courses', 'Errands'),
-                        icon: Icons.shopping_basket_outlined,
-                        asset: 'errands',
-                        onTap: onErrands,
-                      ),
-                      MarketTile(
-                        label: t('حجز موعد', 'Réserver', 'Reserve'),
-                        icon: Icons.event_available_outlined,
-                        asset: 'reserve',
-                        onTap: onReserve,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    t('الأماكن المحفوظة', 'Lieux enregistrés', 'Saved places'),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: deligoInk,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (constraints.maxWidth < 325 || textScale > 1.5) ...[
-                    _place(
-                      'home',
-                      t('المنزل', 'Maison', 'Home'),
-                      homeLabel,
-                      Icons.home_outlined,
-                      onHome,
-                    ),
-                    const SizedBox(height: 8),
-                    _place(
-                      'work',
-                      t('العمل', 'Travail', 'Work'),
-                      workLabel,
-                      Icons.work_outline,
-                      onWork,
-                    ),
-                  ] else
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _place(
-                            'home',
-                            t('المنزل', 'Maison', 'Home'),
-                            homeLabel,
-                            Icons.home_outlined,
-                            onHome,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _place(
-                            'work',
-                            t('العمل', 'Travail', 'Work'),
-                            workLabel,
-                            Icons.work_outline,
-                            onWork,
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    ),
+  Widget build(BuildContext context) => ColoredBox(
+    color: marketSky,
+    child: LayoutBuilder(builder: (context, constraints) {
+      final scale=MediaQuery.textScalerOf(context).scale(16)/16;
+      final extra=((scale-1).clamp(0.0,2.0)*44).toDouble();
+      Widget tile(String label, String description, IconData icon, String asset,
+        VoidCallback? callback, {bool featured=false, bool compact=false}) =>
+          MarketTile(label:label,subtitle:description,icon:icon,asset:asset,
+            onTap:callback,featured:featured,compact:compact);
+      return SingleChildScrollView(
+        key: const ValueKey('market-home-scroll'),
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 18),
+        child: Center(child: ConstrainedBox(constraints:const BoxConstraints(maxWidth:680),
+          child: Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            Text(t('مرحبًا بك','Bienvenue','Welcome'),
+              style:const TextStyle(fontSize:25,fontWeight:FontWeight.w800,color:deligoInk)),
+            const SizedBox(height:4),
+            Text(t('تنقّل واطلب ما تحتاجه من مكان واحد.','Vos trajets et livraisons, au même endroit.','Your rides and deliveries, in one place.'),
+              style:const TextStyle(color:deligoMuted,fontSize:13)),
+            const SizedBox(height:12),
+            Material(color:Colors.white,borderRadius:BorderRadius.circular(15),child:ListTile(
+              key:const ValueKey('flow-pickup'),onTap:onRide,leading:const Icon(Icons.location_on_outlined,color:deligoGreen),
+              title:Text(t('مكان الانطلاق','Prise en charge','Pickup'),style:const TextStyle(fontSize:12,color:deligoMuted)),
+              subtitle:Text(pickupLabel??t('حدد مكان الانطلاق','Choisir un lieu','Choose a location'),
+                style:const TextStyle(fontWeight:FontWeight.w700,color:deligoInk)),
+              trailing:const Icon(Icons.chevron_right_rounded),
+            )),
+            const SizedBox(height:8),_hero(),
+            if(mapPreview!=null)...[const SizedBox(height:10),mapPreview!],
+            const SizedBox(height:12),
+            Row(children:[Expanded(child:Text(t('الخدمات','Services','Services'),style:const TextStyle(fontSize:21,fontWeight:FontWeight.w800))),
+              TextButton(onPressed:onAll,child:Text(t('عرض الكل','Tout voir','See all')))]),
+            SizedBox(height:112+extra,child:tile(t('تنقل','Course','Ride'),
+              t('احجز رحلتك','Réserver un trajet','Book a ride'),Icons.directions_car_outlined,'ride',onRide,featured:true)),
+            const SizedBox(height:8),
+            SizedBox(height:112+extra,child:Row(children:[
+              Expanded(child:tile(t('وجبات','Repas','Food'),t('مطاعمك المفضلة','Vos restaurants','Your restaurants'),Icons.restaurant_outlined,'food',onFood)),
+              const SizedBox(width:8),
+              Expanded(child:tile(t('طرود','Colis','Parcel'),t('إرسال واستلام','Envoyer et recevoir','Send and receive'),Icons.inventory_2_outlined,'parcel',onParcel)),
+            ])),
+            const SizedBox(height:8),
+            if(constraints.maxWidth<325||scale>1.4)
+              Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+                SizedBox(height:100+extra,child:tile(t('بين الولايات','Interwilaya','Intercity'),'',Icons.airport_shuttle_outlined,'interwilaya',onIntercity)),
+                const SizedBox(height:8),
+                SizedBox(height:100+extra,child:tile(t('مشتريات','Courses','Errands'),'',Icons.shopping_basket_outlined,'errands',onErrands)),
+                const SizedBox(height:8),
+                SizedBox(height:100+extra,child:tile(t('حجز موعد','Réserver','Reserve'),'',Icons.event_available_outlined,'reserve',onReserve)),
+              ])
+            else SizedBox(height:105+extra,child:Row(children:[
+              Expanded(child:tile(t('بين الولايات','Interwilaya','Intercity'),'',Icons.airport_shuttle_outlined,'interwilaya',onIntercity,compact:true)),
+              const SizedBox(width:8),Expanded(child:tile(t('مشتريات','Courses','Errands'),'',Icons.shopping_basket_outlined,'errands',onErrands,compact:true)),
+              const SizedBox(width:8),Expanded(child:tile(t('حجز موعد','Réserver','Reserve'),'',Icons.event_available_outlined,'reserve',onReserve,compact:true)),
+            ])),
+            const SizedBox(height:18),
+            Text(t('الأماكن المحفوظة','Lieux enregistrés','Saved places'),style:const TextStyle(fontSize:20,fontWeight:FontWeight.w800)),
+            const SizedBox(height:8),
+            if(constraints.maxWidth<325||scale>1.5)...[
+              _place('home',t('المنزل','Maison','Home'),homeLabel,Icons.home_outlined,onHome),
+              const SizedBox(height:8),_place('work',t('العمل','Travail','Work'),workLabel,Icons.work_outline,onWork),
+            ]else Row(children:[Expanded(child:_place('home',t('المنزل','Maison','Home'),homeLabel,Icons.home_outlined,onHome)),
+              const SizedBox(width:8),Expanded(child:_place('work',t('العمل','Travail','Work'),workLabel,Icons.work_outline,onWork))]),
+          ]))),
+      );
+    }),
   );
+
 }
 
 class MarketNavCell extends StatelessWidget {
